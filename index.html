@@ -180,39 +180,67 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #mp .leg em{flex:none;color:#9aa198;font-style:normal;margin-left:auto}
 @media(prefers-reduced-motion:reduce){.hb i{transition:none}}
 
-#allcrags{display:inline-block;color:#cfe3d6;font-size:14px;text-decoration:none;padding:2px 0 8px}
+.backbtn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:23px;background:#c9531c;color:#fff;font-size:16px;font-weight:700;text-decoration:none;border:2px solid #fff;box-shadow:0 2px 8px #0006}
+.backbtn span{font-size:22px;line-height:1}
+.backbtn:active{filter:brightness(.9)}
+.backbtn[hidden]{display:none}
+.backbtn.sm{flex:none;height:44px;margin:0;padding:0 12px;border-radius:10px;border:0;font-size:14px;box-shadow:none;white-space:nowrap}
 #allcrags[hidden]{display:none}
+.bar .row input[type=search]{flex:1 1 110px}
 
-body.pk>:not(#pick){display:none!important}
+body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
 #pick header{padding-bottom:18px}
+#pick .ht h1{padding-top:2px}
 .pkbar{display:flex;gap:8px;padding:12px max(4vw,14px) 0;flex-wrap:wrap}
 .pkbar button{height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 #pkmsg{padding:8px max(4vw,14px) 0;font-size:13px;color:var(--acc2);min-height:1em}
 #pklist{padding:8px max(4vw,14px) 16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.pkc{display:flex;flex-direction:column;gap:3px;padding:16px 16px 14px;background:var(--card);color:var(--ink);text-decoration:none;border:1px solid var(--line);border-left:10px solid var(--c);border-radius:14px;min-height:88px}
+.pkc{display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:10px solid var(--c);border-radius:14px;overflow:hidden}
+.pkl{display:flex;flex-direction:column;gap:3px;padding:16px 16px 10px;color:inherit;text-decoration:none;min-height:88px}
 .pkn{font-size:20px;font-weight:700;line-height:1.15}.pkr{color:var(--mute);font-size:14px}.pks{font-size:13px;margin-top:4px}.pkd{font-size:13px;color:var(--acc2);font-weight:600}
+.pko{display:flex;align-items:center;gap:10px;padding:0 16px 14px;flex-wrap:wrap}
+.pkb{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--acc2);background:transparent;color:var(--acc2);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pkb.done{background:var(--acc2);color:light-dark(#fff,#111)}
+.pkb:disabled{opacity:.7;cursor:progress}
+.pkst{font-size:12px;color:var(--mute);flex:1 1 140px}
+#pkmap{position:relative;height:min(46vh,340px);min-height:240px;margin:12px max(4vw,14px) 4px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#2b332d;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#pkmap[hidden]{display:none}
+#pkmap:active{cursor:grabbing}
+#pkmt,#pkmm{position:absolute;inset:0}
+#pkmt{z-index:0;isolation:isolate}#pkmm{z-index:1}
+#pkmt img{position:absolute;max-width:none;display:block;-webkit-user-drag:none;pointer-events:none}
+.pkmk{position:absolute;left:0;top:0;width:0;height:0}
+.pkdot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--c);border:3px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font:700 11px/1 system-ui,sans-serif;box-shadow:0 1px 6px #000b}
+.pkdot b{font-weight:700}
+.pklb{position:absolute;left:0;top:19px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1.2 system-ui,sans-serif;color:#fff;background:#000a;padding:2px 7px;border-radius:9px;pointer-events:none}
+.pklb.h{display:none}
+.pkme{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#2d7ff9;border:3px solid #fff;box-shadow:0 1px 6px #0009;pointer-events:none}
+.pkmz{position:absolute;right:8px;bottom:8px;z-index:2;display:flex;flex-direction:column;gap:6px}
+.pkmz button{width:42px;height:42px;border-radius:10px;border:1px solid #4a5a50;background:#26332b;color:#fff;font:inherit;font-size:22px;line-height:1;padding:0;cursor:pointer}
+#pkat{position:absolute;left:8px;top:6px;z-index:2;color:#fff;font-size:10px;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
 #pkfoot{padding:8px max(4vw,14px) 28px;color:var(--mute);font-size:12px;line-height:1.5}
 
 </style>
 </head>
 <body class="pk">
 <section id="pick">
-<header><h1>Climbing guides</h1><div class="sub" id="pksub">Choose a crag</div></header>
+<header><div class="ht"><h1>Climbing guides</h1><button type="button" id="infob" aria-label="Help, how to use these guides">ⓘ</button></div><div class="sub" id="pksub">Choose a crag</div></header>
 <div class="pkbar"><button type="button" id="pknear">📍 Nearest first</button><button type="button" id="pksave">⬇ Save all offline</button></div>
 <div id="pkmsg" role="status"></div>
+<div id="pkmap" hidden aria-label="Map of crags"><div id="pkmt"></div><div id="pkmm"></div><div class="pkmz"><button type="button" id="pkzi" aria-label="Zoom in">+</button><button type="button" id="pkzo" aria-label="Zoom out">−</button><button type="button" id="pkfit" aria-label="Show all crags" title="Show all crags">⤢</button></div><div id="pkat">© OpenStreetMap contributors</div></div>
 <main id="pklist"></main>
-<footer id="pkfoot">Tap a crag to open its guide. Open each crag once while you have signal and it will then work with no signal. Ticks and notes are saved on this device only, separately for each crag.</footer>
+<footer id="pkfoot">Tap a crag, or its pin on the map, to open its guide. Tap Save offline on a crag while you have signal and it will then work with no signal. Ticks and notes are saved on this device only, separately for each crag.</footer>
 </section>
 
 <header>
-<a id="allcrags" href="./" hidden>‹ All crags</a>
-<div class="ht"><h1 id="gtitle"></h1><button type="button" id="infob" aria-label="How to use this guide">ⓘ</button></div>
+<a id="allcrags" class="backbtn" href="./" hidden><span aria-hidden="true">←</span> All crags</a>
+<div class="ht"><h1 id="gtitle"></h1></div>
 <div class="sub" id="sub"></div>
 <div class="hist" id="hist" aria-label="Grade filter"></div>
 </header>
 <div class="bar">
-<div class="row"><input type="search" id="q" placeholder="Search problem, boulder, FA, beta…" aria-label="Search"><button type="button" id="mpb">🗺 Map</button></div>
+<div class="row"><a id="allcrags2" class="backbtn sm" href="./" hidden aria-label="Back to all crags">← Crags</a><input type="search" id="q" placeholder="Search problem, boulder, FA, beta…" aria-label="Search"><button type="button" id="mpb">🗺 Map</button></div>
 <div class="chips" id="sec"></div>
 <div class="row">
 <select id="sort" aria-label="Sort"><option value="guide">Guide order</option><option value="ga">Grade: easy first</option><option value="gd">Grade: hard first</option><option value="st">Stars</option></select>
@@ -223,8 +251,22 @@ body:not(.pk) #pick{display:none}
 <div class="meta" id="gpsmsg" hidden></div>
 </div>
 <main id="list"></main>
-<div id="hp" role="dialog" aria-modal="true" aria-label="How to use this guide"><div class="hpsheet"><div class="hphead"><b>How to use this guide</b><button type="button" id="hpx" aria-label="Close">✕</button></div><div class="hpbody">
-<h3>📚 Browsing</h3><ul>
+<button type="button" id="mpback" hidden>← Back to map</button>
+<div id="mp" role="dialog" aria-label="Boulder map"><div class="top"><button type="button" class="bk" id="mpx" aria-label="Back">←</button><b id="mptitle">Map</b></div>
+<div id="mpv"><div id="mpt"></div><div id="mpm"><div id="mpme"><i class="ac"></i><svg class="cone" viewBox="-40 -40 80 80" width="80" height="80"><defs><radialGradient id="mpg" cx="0" cy="0" r="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2d7ff9" stop-opacity=".75"/><stop offset="1" stop-color="#2d7ff9" stop-opacity="0"/></radialGradient></defs><path d="M0 0 L-19 -35 A40 40 0 0 1 19 -35 Z" fill="url(#mpg)"/></svg><i class="dt"></i></div></div><div id="mpts"></div><div id="mpsv"></div>
+<div class="mtl"><button type="button" class="mc" id="mpfit">Fit all</button><button type="button" class="mc" id="mploc">📍 Me</button><button type="button" class="mc" id="mpsave">⬇ Save offline</button></div>
+<div id="mpsc"></div>
+<div class="mzc"><button type="button" class="mc" id="mpin" aria-label="Zoom in">+</button><button type="button" class="mc" id="mpout" aria-label="Zoom out">−</button></div></div>
+<div class="leg" id="mpleg"></div></div>
+<div id="vw" role="dialog" aria-label="Topo"><div class="top"><span id="vt"></span><span><button id="vz" type="button">Zoom</button> <button id="vx" type="button" aria-label="Close">✕</button></span></div><div id="vs"></div></div>
+<footer><span id="ftsrc"></span> Tap 🗺 Map to see where every boulder is. Use “Save offline” on the map while you have signal to keep the background map on this device. Tap an area, then a boulder, to show its problems, then tap a problem for beta and its topo; tap the topo to go full screen. Tick totals on areas are approximate bouldering figures from theCrag. Your own ticks and notes are saved on this device only. Help and backup are behind the ⓘ button on the home screen (tap <b>← All crags</b>).</footer>
+
+<div id="hp" role="dialog" aria-modal="true" aria-label="Help"><div class="hpsheet"><div class="hphead"><b>How to use these guides</b><button type="button" id="hpx" aria-label="Close">✕</button></div><div class="hpbody">
+<h3>🏠 Home screen</h3><ul>
+<li>The <b>map</b> shows where each crag is. Tap a crag's pin, or its card in the list, to open its guide. Inside a crag, the <b>← All crags</b> button brings you back here.</li>
+<li><b>📍 Nearest first</b> sorts the crags by distance from you and shows your position on the map.</li>
+<li>Each crag card has its own <b>⬇ Save offline</b> button. It stores the guide and the map background for that crag on this device while you have signal. <b>Save all offline</b> does every crag.</li></ul>
+<h3>📚 Browsing a crag</h3><ul>
 <li>The guide goes <b>Area → Boulder → Climb</b>. Every area and boulder starts minimized; tap one to open it and tap again to close it.</li>
 <li><b>Expand all / Collapse all</b> (under the filters) opens or closes everything at once.</li>
 <li>Each area uses the same colour here and on the map. Its title shows the number of boulders and problems, the grade range and approximate ticks logged on theCrag.</li>
@@ -246,29 +288,20 @@ body:not(.pk) #pick{display:none}
 <li>Each pin is a boulder, coloured by area, with its number of problems inside. Dashed pins are approximate positions. Names that would overlap appear as you zoom in.</li>
 <li>Tap a pin to open that boulder in the guide. The <b>← Back to map</b> button returns you to where you were, and <b>←</b> at the top of the map (or your phone's back button) returns you to the guide.</li>
 <li><b>📍 Me</b> shows your position with a circle for GPS accuracy and a cone for the direction you're facing. The map follows you until you drag it, and <b>Recenter</b> brings it back. Tap <b>Following</b> to stop tracking. Your phone will ask for location permission, and the compass may ask for motion access.</li>
-<li><b>⬇ Save offline</b> stores the map background on your device while you have signal, so it still shows with none.</li></ul>
+<li><b>⬇ Save offline</b> stores the map background on your device while you have signal, so it still shows with none. (The Save offline button on the home screen does the same, together with the guide.)</li></ul>
 <h3>📍 Nearest</h3><ul><li><b>📍 Nearest</b> (under the filters) sorts areas and boulders by distance from you. Tap it again to switch it off.</li></ul>
 <h3>📝 Notes</h3><ul>
 <li>Every dropdown (Crag info, areas, boulders and climbs) has a <b>📝 Notes</b> box for your own beta, comments or links. Web addresses become tappable links.</li>
 <li>A ● on the Notes bar and a 📝 next to a title mean it has notes.</li>
-<li id="helpseed" hidden></li></ul>
+<li id="helpseed"></li></ul>
 <h3>📲 Install on your phone</h3><ul>
 <li><b>iPhone:</b> open the link in Safari, tap Share, then <b>Add to Home Screen</b>. <b>Android:</b> in Chrome tap ⋮, then <b>Install app</b>.</li>
-<li>Open each crag once while you have signal. After that it opens with no signal. Updates arrive the next time you open the app with signal.</li></ul>
+<li>Tap <b>Save offline</b> on each crag while you have signal. After that it opens with no signal. Updates arrive the next time you open the app with signal.</li></ul>
 <h3>💾 Backup your ticks and notes</h3><ul>
-<li>Your ticks, projects and notes live only in this browser. Save a backup now and then, or before you move to a new phone.</li></ul>
+<li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
-<div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc"></span></div>
+<div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
 </div></div></div>
-<button type="button" id="mpback" hidden>← Back to map</button>
-<div id="mp" role="dialog" aria-label="Boulder map"><div class="top"><button type="button" class="bk" id="mpx" aria-label="Back">←</button><b id="mptitle">Map</b></div>
-<div id="mpv"><div id="mpt"></div><div id="mpm"><div id="mpme"><i class="ac"></i><svg class="cone" viewBox="-40 -40 80 80" width="80" height="80"><defs><radialGradient id="mpg" cx="0" cy="0" r="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2d7ff9" stop-opacity=".75"/><stop offset="1" stop-color="#2d7ff9" stop-opacity="0"/></radialGradient></defs><path d="M0 0 L-19 -35 A40 40 0 0 1 19 -35 Z" fill="url(#mpg)"/></svg><i class="dt"></i></div></div><div id="mpts"></div><div id="mpsv"></div>
-<div class="mtl"><button type="button" class="mc" id="mpfit">Fit all</button><button type="button" class="mc" id="mploc">📍 Me</button><button type="button" class="mc" id="mpsave">⬇ Save offline</button></div>
-<div id="mpsc"></div>
-<div class="mzc"><button type="button" class="mc" id="mpin" aria-label="Zoom in">+</button><button type="button" class="mc" id="mpout" aria-label="Zoom out">−</button></div></div>
-<div class="leg" id="mpleg"></div></div>
-<div id="vw" role="dialog" aria-label="Topo"><div class="top"><span id="vt"></span><span><button id="vz" type="button">Zoom</button> <button id="vx" type="button" aria-label="Close">✕</button></span></div><div id="vs"></div></div>
-<footer><span id="ftsrc"></span> Tap 🗺 Map to see where every boulder is. Use “Save offline” on the map while you have signal to keep the background map on this device. Tap an area, then a boulder, to show its problems, then tap a problem for beta and its topo; tap the topo to go full screen. Tick totals on areas are approximate bouldering figures from theCrag. Your own ticks and notes are saved on this device only.</footer>
 
 <script src="crags/index.js"></script>
 <script>
@@ -288,9 +321,7 @@ const $t=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 document.title=C.name+" bouldering";
 $t("gtitle",C.name+" bouldering");$t("sub",C.subtitle||C.region||"");$t("mptitle",C.name+" map");
 $t("ftsrc",C.attribution||"Data and topo photos from theCrag.com (CC BY-SA, contributors).");
-$t("helpsrc",(C.sourceNote||"Climb information is from theCrag.")+" Tick totals, where shown, are approximate.");
-if(C.seedCredit){const e=document.getElementById("helpseed");e.hidden=false;e.textContent="Climbs with a video or link from "+C.seedCredit+" have it already in their notes. You can edit or delete it."}
-if(C.multi){const a=document.getElementById("allcrags");a.hidden=false}
+if(C.multi){for(const id of ["allcrags","allcrags2"]){const a=document.getElementById(id);if(a)a.hidden=false}}
 const ORD=["VB","V0","V1","V2","V3","V4","V5","V6","V7","V8","V9","V10","V11"];
 function gnum(g){if(!g||/^\d+$/.test(g))return null;if(/^VB/.test(g))return -1;const m=g.match(/^V(\d+)([+-])?(?:\/(\d+))?/);if(!m)return null;let n=+m[1];if(m[2]==='+')n+=.3;if(m[2]==='-')n-=.3;if(m[3])n=(n+ +m[3])/2;return n}
 const bucket=g=>{const n=gnum(g);return n===null?"?":n<0?"VB":"V"+Math.floor(n)};
@@ -694,31 +725,6 @@ function goBoulder(k){
   setTimeout(()=>{const x=findH(k);if(x){x.scrollIntoView({block:"start"});scrollBy(0,-170)}},80);
 }
 
-/* ===== help sheet ===== */
-let helpOn=false;
-function helpOpen(){if(helpOn)return;helpOn=true;$("hp").classList.add("on");document.body.style.overflow="hidden";$("hp").querySelector(".hpbody").scrollTop=0;try{history.pushState({help:1},"")}catch(e){}}
-function helpClose(viaPop){if(!helpOn)return;helpOn=false;$("hp").classList.remove("on");document.body.style.overflow="";if(!viaPop){try{if(history.state&&history.state.help)history.back()}catch(e){}}}
-$("infob").addEventListener("click",helpOpen);$("hpx").addEventListener("click",()=>helpClose());
-$("hp").addEventListener("click",e=>{if(e.target===$("hp"))helpClose()});
-addEventListener("popstate",()=>{if(helpOn)helpClose(true)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&helpOn)helpClose()});
-
-/* ===== backup / restore of ticks + notes ===== */
-const bkmsg=t=>{$("bkmsg").textContent=t};
-const backupData=()=>JSON.stringify({app:"crag-guide",crag:C.id,version:2,saved:new Date().toISOString(),ticks:store,notes:notes});
-$("bkSave").addEventListener("click",()=>{try{const b=new Blob([backupData()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=C.id+"-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);bkmsg("Backup file saved.")}catch(e){bkmsg("Couldn't save a file here. Try Copy backup instead.")}});
-$("bkCopy").addEventListener("click",()=>{try{navigator.clipboard.writeText(backupData()).then(()=>bkmsg("Backup copied. Paste it somewhere safe, like a note to yourself."),()=>bkmsg("Couldn't copy."))}catch(e){bkmsg("Couldn't copy.")}});
-function restoreBackup(text){
-  let d;try{d=JSON.parse(text)}catch(e){bkmsg("That doesn't look like a backup.");return}
-  if(!d||!((d.app==="crag-guide"&&d.crag===C.id)||(C.legacyPrefix&&d.app==="macedon-boulders"))||typeof d.ticks!=="object"||typeof d.notes!=="object"||!d.ticks||!d.notes){bkmsg("That backup is for a different crag or guide.");return}
-  const tk=Object.entries(d.ticks).filter(([k,v])=>v&&typeof v==="object"),nt=Object.entries(d.notes).filter(([k,v])=>typeof v==="string");
-  if(!confirm(`Restore ${tk.length} ticked/project climbs and ${nt.length} notes? They'll be merged with what's on this device.`))return;
-  for(const[k,v]of tk)store[k]=v;save();for(const[k,v]of nt)notes[k]=v;try{lsset("notes",JSON.stringify(notes))}catch(e){}
-  ntOpen.clear();render();bkmsg("Restored.");
-}
-$("bkFileB").addEventListener("click",()=>$("bkFile").click());
-$("bkFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreBackup(String(r.result));r.readAsText(f);e.target.value=""});
-$("bkPaste").addEventListener("click",()=>{const t=prompt("Paste your backup text here");if(t)restoreBackup(t)});
 all();
 
 }
@@ -733,22 +739,154 @@ function fail(e){$p("pkmsg").innerHTML="Couldn't load "+e.name+". Open it once w
 const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,p1=a[0]*r,p2=b[0]*r;return 2*R*Math.asin(Math.sqrt(Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2))};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const COL=["#e8692f","#2f9e72","#3c8dbc","#a24fb8","#c9962a","#d9534f","#6b7a8f"];
+const colOf=e=>COL[IDX.indexOf(e)%COL.length];
 let me=null;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+/* ===== offline map tiles: same store the guide's own map uses (IndexedDB "mac-tiles") ===== */
+let tdb=null;
+(function(){try{const r=indexedDB.open("mac-tiles",1);r.onupgradeneeded=()=>r.result.createObjectStore("t");r.onsuccess=()=>{tdb=r.result;if(mapReady)mapDraw()}}catch(e){}})();
+const tget=k=>new Promise(res=>{if(!tdb)return res(null);try{const q=tdb.transaction("t").objectStore("t").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
+const tput=(k,b)=>new Promise(res=>{if(!tdb)return res(false);try{const q=tdb.transaction("t","readwrite").objectStore("t").put(b,k);q.onsuccess=()=>res(true);q.onerror=()=>res(false)}catch(e){res(false)}});
+const TSRC={id:2,max:19,u:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`};
+const mxy=(lat,lng)=>{const s=Math.sin(lat*Math.PI/180);return[(lng+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+function tileListFor(bb){
+  const p=mxy(bb[0],bb[1]),q=mxy(bb[2],bb[3]),a=Math.min(p[0],q[0]),b=Math.max(p[0],q[0]),c=Math.min(p[1],q[1]),d=Math.max(p[1],q[1]);
+  const mpu=40075016.686*Math.cos((bb[0]+bb[2])/2*Math.PI/180),pd=250/mpu,pc=1500/mpu,cx=(a+b)/2,cy=(c+d)/2;
+  const out=[];
+  for(let z=8;z<=18;z++){const n=2**z,r=z<=16?[cx-pc,cx+pc,cy-pc,cy+pc]:[a-pd,b+pd,c-pd,d+pd];
+    for(let x=Math.floor(r[0]*n);x<=Math.floor(r[1]*n);x++)for(let y=Math.floor(r[2]*n);y<=Math.floor(r[3]*n);y++)out.push([z,x,y])}
+  return out;
+}
+/* ===== save one crag for offline: its data file, then its map background ===== */
+const stat={};            /* id -> {busy,msg} */
+const isSaved=e=>ls.get("pk:saved:"+e.id)===e.file;
+function setStat(e,msg,busy){stat[e.id]={busy:!!busy,msg};const b=document.querySelector(`[data-save="${CSS.escape(e.id)}"]`),m=document.querySelector(`[data-stat="${CSS.escape(e.id)}"]`);
+  if(b){b.disabled=!!busy;b.textContent=busy?"Saving…":isSaved(e)?"✓ Saved offline":"⬇ Save offline";b.classList.toggle("done",!busy&&isSaved(e))}if(m)m.textContent=msg||""}
+async function saveCrag(e){
+  if(stat[e.id]&&stat[e.id].busy)return false;
+  setStat(e,"Saving guide…",true);
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  const url="crags/"+e.file;
+  try{const r=await fetch(url);if(!r.ok)throw 0;const rc=r.clone();await r.arrayBuffer();
+    try{const c=await caches.open("crag-data");if(!(await c.match(url)))await c.put(url,rc)}catch(_){}}
+  catch(_){setStat(e,"Couldn't download the guide. Check your signal and try again.",false);return false}
+  let ok=true,note="";
+  if(e.bbox){
+    if(!tdb){ok=false;note=" Map background can't be stored in this browser view."}
+    else{const L=tileListFor(e.bbox);let done=0,fail=0,bytes=0,i=0;
+      const upd=()=>setStat(e,`Saving map… ${Math.round((done+fail)/L.length*100)}%`,true);upd();
+      const work=async()=>{while(i<L.length){const[z,x,y]=L[i++],k=`${TSRC.id}/${z}/${x}/${y}`;
+        try{if(await tget(k)){done++;continue}const r=await fetch(TSRC.u(z,x,y),{mode:"cors"});if(!r.ok)throw 0;const bl=await r.blob();if(!bl.size||!(await tput(k,bl)))throw 0;bytes+=bl.size;done++}catch(_){fail++}
+        if((done+fail)%8===0)upd()}};
+      await Promise.all([work(),work(),work(),work()]);
+      if(done>=L.length*.9){let o={};try{o=JSON.parse(ls.get(e.id+":tilesaved")||"{}")}catch(_){}o[TSRC.id]=1;ls.set(e.id+":tilesaved",JSON.stringify(o));note=bytes?` (map ${(bytes/1048576).toFixed(1)} MB)`:""}
+      else{ok=false;note=` Map background: ${fail} of ${L.length} tiles failed. Check your signal and try again.`}}
+  }
+  if(ok){ls.set("pk:saved:"+e.id,e.file);setStat(e,"Ready with no signal"+note,false)}
+  else setStat(e,"Guide saved."+note,false);
+  return ok;
+}
 function drawPicker(){
   const L=[...IDX];if(me)L.sort((a,b)=>(a.center?hav(me,a.center):1e9)-(b.center?hav(me,b.center):1e9));
-  $p("pklist").innerHTML=L.map((e,i)=>{const d=me&&e.center?hav(me,e.center):null;
-    return `<a class="pkc" href="?crag=${encodeURIComponent(e.id)}" data-id="${esc(e.id)}" style="--c:${COL[IDX.indexOf(e)%COL.length]}"><span class="pkn">${esc(e.name)}</span><span class="pkr">${esc(e.region||"")}</span><span class="pks">${e.areas} area${e.areas===1?"":"s"} · ${e.boulders} boulder${e.boulders===1?"":"s"} · ${e.problems} problems${e.grades?" · "+esc(e.grades):""}</span>${d!==null?`<span class="pkd">${d<10?d.toFixed(1):Math.round(d)} km away</span>`:""}</a>`}).join("")||"<p style='padding:16px'>No crags have been added yet.</p>";
+  $p("pklist").innerHTML=L.map(e=>{const d=me&&e.center?hav(me,e.center):null,s=stat[e.id]||{},sv=isSaved(e)&&!s.busy;
+    return `<div class="pkc" data-id="${esc(e.id)}" style="--c:${colOf(e)}"><a class="pkl" href="?crag=${encodeURIComponent(e.id)}"><span class="pkn">${esc(e.name)}</span><span class="pkr">${esc(e.region||"")}</span><span class="pks">${e.areas} area${e.areas===1?"":"s"} · ${e.boulders} boulder${e.boulders===1?"":"s"} · ${e.problems} problems${e.grades?" · "+esc(e.grades):""}</span>${d!==null?`<span class="pkd">${d<10?d.toFixed(1):Math.round(d)} km away</span>`:""}</a><div class="pko"><button type="button" class="pkb${sv?" done":""}" data-save="${esc(e.id)}"${s.busy?" disabled":""}>${s.busy?"Saving…":sv?"✓ Saved offline":"⬇ Save offline"}</button><span class="pkst" data-stat="${esc(e.id)}" role="status">${esc(s.msg||(sv?"Ready with no signal":""))}</span></div></div>`}).join("")||"<p style='padding:16px'>No crags have been added yet.</p>";
 }
+/* ===== home map: where each crag is. Tap a pin to open that crag ===== */
+let mapReady=false;const PM={z:12,cx:.5,cy:.5},pkv=$p("pkmap"),pkt=$p("pkmt"),pkm=$p("pkmm"),pkTiles=new Map(),PK=[];let pkMe=null,pkMoved=false;
+const pkScale=()=>256*2**PM.z;
+function mapBuild(){
+  const pts=IDX.filter(e=>e.center);if(!pts.length)return;
+  pkv.hidden=false;
+  for(const e of pts){const[mx,my]=mxy(e.center[0],e.center[1]),el=document.createElement("div");el.className="pkmk";
+    el.innerHTML=`<a class="pkdot" href="?crag=${encodeURIComponent(e.id)}" style="--c:${colOf(e)}" aria-label="Open ${esc(e.name)}"><b>${e.problems}</b></a><span class="pklb">${esc(e.name)}</span>`;
+    el.querySelector("a").addEventListener("click",ev=>{if(pkMoved)ev.preventDefault()});
+    pkm.appendChild(el);PK.push({e,el,lb:el.querySelector(".pklb"),mx,my,w:e.name.length*7+16})}
+  pkMe=document.createElement("div");pkMe.className="pkme";pkMe.style.display="none";pkm.appendChild(pkMe);
+  mapReady=true;mapFit();
+}
+function mapFit(){
+  if(!PK.length)return;const W=pkv.clientWidth||360,H=pkv.clientHeight||280;
+  let a=1,b=0,c=1,d=0;for(const m of PK){a=Math.min(a,m.mx);b=Math.max(b,m.mx);c=Math.min(c,m.my);d=Math.max(d,m.my)}
+  if(me){const[x,y]=mxy(me[0],me[1]);if(hav(me,IDX.find(e=>e.center).center)<200){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}}
+  const dx=b-a,dy=d-c;PM.z=dx<1e-7&&dy<1e-7?14:Math.max(3,Math.min(15,Math.log2(Math.min((W-130)/(256*Math.max(dx,1e-9)),(H-150)/(256*Math.max(dy,1e-9))))));
+  PM.cx=(a+b)/2;PM.cy=(c+d)/2;mapDraw();
+}
+function setTile(img,key,url){tget(key).then(b=>{if(b){const u=URL.createObjectURL(b);img.onload=()=>URL.revokeObjectURL(u);img.src=u}else img.src=url})}
+function mapDraw(){
+  if(!mapReady||pkv.hidden||!pkv.clientWidth)return;
+  const W=pkv.clientWidth,H=pkv.clientHeight,sc=pkScale(),X=m=>(m-PM.cx)*sc+W/2,Y=m=>(m-PM.cy)*sc+H/2;
+  const tz=Math.min(TSRC.max,Math.max(0,Math.floor(PM.z))),n=2**tz,x0=Math.floor((PM.cx-W/2/sc)*n)-1,x1=Math.floor((PM.cx+W/2/sc)*n)+1,y0=Math.max(0,Math.floor((PM.cy-H/2/sc)*n)-1),y1=Math.min(n-1,Math.floor((PM.cy+H/2/sc)*n)+1),need=new Set();
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const key=`${tz}/${x}/${y}`;need.add(key);let t=pkTiles.get(key);
+    if(!t){const img=new Image();img.alt="";img.draggable=false;img.style.zIndex=tz;img.onerror=()=>{img.style.display="none"};const wx=((x%n)+n)%n;setTile(img,`${TSRC.id}/${tz}/${wx}/${y}`,TSRC.u(tz,wx,y));pkt.appendChild(img);t={img,tz,x,y};pkTiles.set(key,t)}
+    const sz=256*2**(PM.z-tz);t.img.style.width=t.img.style.height=Math.ceil(sz)+"px";t.img.style.left=Math.round(X(x/n))+"px";t.img.style.top=Math.round(Y(y/n))+"px"}
+  for(const[k,t]of pkTiles){if(need.has(k))continue;const sz=256*2**(PM.z-t.tz),l=X(t.x/2**t.tz),tp=Y(t.y/2**t.tz);
+    if(Math.abs(t.tz-tz)>2||l>W+sz||tp>H+sz||l+sz*2<0||tp+sz*2<0){t.img.remove();pkTiles.delete(k);continue}
+    t.img.style.width=t.img.style.height=Math.ceil(sz)+"px";t.img.style.left=Math.round(l)+"px";t.img.style.top=Math.round(tp)+"px"}
+  const boxes=[];
+  for(const m of PK){const x=X(m.mx),y=Y(m.my);m.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;m.x=x;m.y=y}
+  for(const m of PK){const r=[m.x-m.w/2,m.y+16,m.w,18];let hit=false;
+    for(const b of boxes)if(r[0]<b[0]+b[2]&&r[0]+r[2]>b[0]&&r[1]<b[1]+b[3]&&r[1]+r[3]>b[1]){hit=true;break}
+    if(!hit)for(const o of PK)if(o!==m&&r[0]<o.x+17&&r[0]+r[2]>o.x-17&&r[1]<o.y+17&&r[1]+r[3]>o.y-17){hit=true;break}
+    if(!hit)boxes.push(r);m.lb.classList.toggle("h",hit)}
+  if(me&&pkMe){const[a,b]=mxy(me[0],me[1]);pkMe.style.display="block";pkMe.style.transform=`translate(${X(a).toFixed(1)}px,${Y(b).toFixed(1)}px)`}
+}
+function zoomAt(sx,sy,f){const W=pkv.clientWidth,H=pkv.clientHeight,old=pkScale(),nz=Math.max(3,Math.min(18,PM.z+Math.log2(f))),mx=PM.cx+(sx-W/2)/old,my=PM.cy+(sy-H/2)/old;PM.z=nz;const ns=pkScale();PM.cx=mx-(sx-W/2)/ns;PM.cy=my-(sy-H/2)/ns;mapDraw()}
+const ptr=new Map();let pd=0;
+pkv.addEventListener("pointerdown",e=>{if(e.target.closest(".pkmz"))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});pkMoved=false;if(ptr.size===2){const[a,b]=[...ptr.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}});
+addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);if(!p)return;
+  if(ptr.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;if(!pkMoved&&Math.hypot(dx,dy)<6)return;pkMoved=true;p.x=e.clientX;p.y=e.clientY;const sc=pkScale();PM.cx-=dx/sc;PM.cy-=dy/sc;mapDraw()}
+  else if(ptr.size===2){const[a,b]=[...ptr.values()],pm={x:(a.x+b.x)/2,y:(a.y+b.y)/2};p.x=e.clientX;p.y=e.clientY;const nd=Math.hypot(a.x-b.x,a.y-b.y),nm={x:(a.x+b.x)/2,y:(a.y+b.y)/2},r=pkv.getBoundingClientRect(),sc=pkScale();pkMoved=true;
+    PM.cx-=(nm.x-pm.x)/sc;PM.cy-=(nm.y-pm.y)/sc;if(pd>0&&nd>0)zoomAt(nm.x-r.left,nm.y-r.top,nd/pd);else mapDraw();pd=nd}});
+const pend=e=>{if(!ptr.delete(e.pointerId))return;pd=0;if(ptr.size===2){const[a,b]=[...ptr.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}setTimeout(()=>{pkMoved=false},60)};
+addEventListener("pointerup",pend);addEventListener("pointercancel",pend);
+pkv.addEventListener("dblclick",e=>{if(e.target.closest(".pkmz,.pkdot"))return;const r=pkv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,2)});
+$p("pkzi").addEventListener("click",()=>zoomAt(pkv.clientWidth/2,pkv.clientHeight/2,1.6));
+$p("pkzo").addEventListener("click",()=>zoomAt(pkv.clientWidth/2,pkv.clientHeight/2,1/1.6));
+$p("pkfit").addEventListener("click",mapFit);
+addEventListener("resize",()=>mapDraw());
+/* ===== help sheet ===== */
+let helpOn=false;
+function helpOpen(){if(helpOn)return;helpOn=true;$p("hp").classList.add("on");document.body.style.overflow="hidden";$p("hp").querySelector(".hpbody").scrollTop=0;try{history.pushState({help:1},"")}catch(e){}}
+function helpClose(viaPop){if(!helpOn)return;helpOn=false;$p("hp").classList.remove("on");document.body.style.overflow="";if(!viaPop){try{if(history.state&&history.state.help)history.back()}catch(e){}}}
+$p("infob").addEventListener("click",helpOpen);$p("hpx").addEventListener("click",()=>helpClose());
+$p("hp").addEventListener("click",e=>{if(e.target===$p("hp"))helpClose()});
+addEventListener("popstate",()=>{if(helpOn)helpClose(true)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&helpOn)helpClose()});
+{const sc=IDX.filter(e=>e.seedCredit);if(sc.length)$p("helpseed").textContent=sc.map(e=>`${e.name}: climbs with a video or link from ${e.seedCredit} have it already in their notes.`).join(" ")+" You can edit or delete them.";else $p("helpseed").hidden=true}
+/* ===== backup / restore of ticks, projects and notes, for every crag ===== */
+const bkmsg=t=>{$p("bkmsg").textContent=t};
+const rd=(e,n)=>{let v=ls.get(e.id+":"+n);if(v===null&&e.legacyPrefix)v=ls.get(e.legacyPrefix+n);try{return JSON.parse(v||"{}")||{}}catch(_){return{}}};
+function backupData(){const crags={};for(const e of IDX){const t=rd(e,"ticks"),n=rd(e,"notes");if(Object.keys(t).length||Object.keys(n).length)crags[e.id]={ticks:t,notes:n}}return JSON.stringify({app:"crag-guide",version:3,all:true,saved:new Date().toISOString(),crags})}
+$p("bkSave").addEventListener("click",()=>{try{const b=new Blob([backupData()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="crag-guides-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);bkmsg("Backup file saved (all crags).")}catch(e){bkmsg("Couldn't save a file here. Try Copy backup instead.")}});
+$p("bkCopy").addEventListener("click",()=>{try{navigator.clipboard.writeText(backupData()).then(()=>bkmsg("Backup copied. Paste it somewhere safe, like a note to yourself."),()=>bkmsg("Couldn't copy."))}catch(e){bkmsg("Couldn't copy.")}});
+function restoreBackup(text){
+  let d;try{d=JSON.parse(text)}catch(e){bkmsg("That doesn't look like a backup.");return}
+  const list=[];
+  if(d&&d.app==="crag-guide"&&d.crags&&typeof d.crags==="object"){for(const[id,v]of Object.entries(d.crags)){const e=IDX.find(x=>x.id===id);if(e&&v&&v.ticks&&v.notes)list.push([e,v.ticks,v.notes])}}
+  else if(d&&d.app==="crag-guide"&&d.crag){const e=IDX.find(x=>x.id===d.crag);if(e&&d.ticks&&d.notes)list.push([e,d.ticks,d.notes])}
+  else if(d&&d.app==="macedon-boulders"){const e=IDX.find(x=>x.legacyPrefix);if(e&&d.ticks&&d.notes)list.push([e,d.ticks,d.notes])}
+  const ok=list.map(([e,t,n])=>[e,Object.entries(t).filter(([k,v])=>v&&typeof v==="object"),Object.entries(n).filter(([k,v])=>typeof v==="string")]);
+  if(!ok.length){bkmsg("That backup doesn't match any crag in this guide.");return}
+  const nt=ok.reduce((s,x)=>s+x[1].length,0),nn=ok.reduce((s,x)=>s+x[2].length,0);
+  if(!confirm(`Restore ${nt} ticked/project climbs and ${nn} notes across ${ok.length} crag${ok.length===1?"":"s"}? They'll be merged with what's on this device.`))return;
+  for(const[e,tk,nts]of ok){const t=rd(e,"ticks"),n=rd(e,"notes");for(const[k,v]of tk)t[k]=v;for(const[k,v]of nts)n[k]=v;ls.set(e.id+":ticks",JSON.stringify(t));ls.set(e.id+":notes",JSON.stringify(n))}
+  bkmsg("Restored.");
+}
+$p("bkFileB").addEventListener("click",()=>$p("bkFile").click());
+$p("bkFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreBackup(String(r.result));r.readAsText(f);e.target.value=""});
+$p("bkPaste").addEventListener("click",()=>{const t=prompt("Paste your backup text here");if(t)restoreBackup(t)});
+/* ===== start ===== */
 if(IDX.length===0){drawPicker()}
 else if(want&&IDX.find(e=>e.id===want)){openCrag(IDX.find(e=>e.id===want))}
 else if(IDX.length===1){openCrag(IDX[0])}
 else{
-  drawPicker();
+  drawPicker();mapBuild();
+  $p("pklist").addEventListener("click",ev=>{const b=ev.target.closest("[data-save]");if(!b)return;const e=IDX.find(x=>x.id===b.dataset.save);if(e)saveCrag(e)});
   $p("pknear").addEventListener("click",()=>{if(!navigator.geolocation){$p("pkmsg").textContent="Location isn't available here.";return}
-    $p("pkmsg").textContent="Finding you…";navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];$p("pkmsg").textContent="";drawPicker()},()=>{$p("pkmsg").textContent="Couldn't get your location. Check the site's location permission."},{enableHighAccuracy:false,timeout:15000,maximumAge:60000})});
+    $p("pkmsg").textContent="Finding you…";navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];$p("pkmsg").textContent="";drawPicker();mapFit()},()=>{$p("pkmsg").textContent="Couldn't get your location. Check the site's location permission."},{enableHighAccuracy:false,timeout:15000,maximumAge:60000})});
   $p("pksave").addEventListener("click",async()=>{const b=$p("pksave");b.disabled=true;let ok=0;
-    for(const e of IDX){$p("pkmsg").textContent=`Saving ${e.name}… (${ok}/${IDX.length})`;try{const r=await fetch("crags/"+e.file);if(r.ok){await r.arrayBuffer();ok++}}catch(_){}}
-    $p("pkmsg").textContent=ok===IDX.length?`✓ All ${ok} crags saved for offline use.`:`Saved ${ok} of ${IDX.length}. Check your signal and try again.`;b.disabled=false});
+    for(const e of IDX){$p("pkmsg").textContent=`Saving ${e.name}… (${ok}/${IDX.length})`;if(await saveCrag(e))ok++}
+    $p("pkmsg").textContent=ok===IDX.length?`✓ All ${ok} crags saved for offline use.`:`Saved ${ok} of ${IDX.length} fully. Check the messages on each crag and your signal.`;b.disabled=false});
 }
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 })();

@@ -17,7 +17,7 @@ This folder is the finished app. Publishing it on GitHub Pages gives you a free 
 - **iPhone:** open the link in **Safari**, tap **Share**, then **Add to Home Screen**.
 - **Android:** open the link in **Chrome**, tap **⋮**, then **Install app**.
 
-Open it once with signal, then tap **⬇ Save all offline** on the home screen (or open each crag once). In each crag, open **🗺 Map** and tap **⬇ Save offline** to keep the map background.
+Open it once with signal, then tap **⬇ Save offline** on each crag card on the home screen (or **Save all offline** for every crag). That stores the guide and the map background for that crag.
 
 ## 3. Adding or changing a crag later
 
@@ -25,7 +25,7 @@ Upload the new `crags/` files and the new `index.html`, `sw.js` (all of them, re
 
 ## 4. Your ticks and notes
 
-They're stored in the browser/app on each phone, separately for each crag. They don't sync. Use the ⓘ button inside a crag → **Save backup file** now and then.
+They're stored in the browser/app on each phone, separately for each crag. They don't sync. Use the ⓘ button on the home screen → **Save backup file** now and then (it covers every crag).
 
 ## Credits
 
