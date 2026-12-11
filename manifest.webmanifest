@@ -1,6 +1,6 @@
 {
-  "name": "Climbing guides",
-  "short_name": "Crags",
+  "name": "Bouldr",
+  "short_name": "Bouldr",
   "description": "Offline bouldering guides",
   "start_url": "./",
   "scope": "./",
