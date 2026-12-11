@@ -1,7 +1,7 @@
 {
-  "name": "Camels Hump bouldering",
-  "short_name": "Camels Hump",
-  "description": "Offline bouldering guide for Camels Hump, Mount Macedon",
+  "name": "Climbing guides",
+  "short_name": "Crags",
+  "description": "Offline bouldering guides",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

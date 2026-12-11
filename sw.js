@@ -1,13 +1,18 @@
-/* Offline cache for the Camels Hump guide. Bump V when you want every phone to drop its old copy. */
-const V="mac-v1";
-const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-/* Same-site files: show the saved copy straight away, refresh it in the background (so updates appear on the next open). Map tiles, YouTube etc. are left alone. */
+/* Offline cache. Shell files: show the saved copy now, refresh in the background. Crag data files have a content hash in their name, so they are cached for good. */
+const SHELL="shell-dd1f3bbb",DATA="crag-data";
+const ASSETS=["./","index.html","crags/index.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!==DATA).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
-  const r=e.request;
-  if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(caches.open(V).then(async c=>{
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=="GET"||u.origin!==location.origin)return;
+  const m=u.pathname.match(/\/crags\/([^\/]+)\.([0-9a-f]{8})\.js$/);
+  if(m){e.respondWith(caches.open(DATA).then(async c=>{
+    const hit=await c.match(r);if(hit)return hit;
+    const res=await fetch(r);
+    if(res&&res.ok){for(const k of await c.keys()){const km=new URL(k.url).pathname.match(/\/crags\/([^\/]+)\.[0-9a-f]{8}\.js$/);if(km&&km[1]===m[1])await c.delete(k)}await c.put(r,res.clone())}
+    return res}));return}
+  e.respondWith(caches.open(SHELL).then(async c=>{
     const hit=await c.match(r,{ignoreSearch:true});
     const net=fetch(r).then(res=>{if(res&&res.ok)c.put(r,res.clone());return res}).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
