@@ -180,11 +180,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #mp .leg em{flex:none;color:#9aa198;font-style:normal;margin-left:auto}
 @media(prefers-reduced-motion:reduce){.hb i{transition:none}}
 
-.backbtn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;margin:0 0 12px;border-radius:23px;background:#c9531c;color:#fff;font-size:16px;font-weight:700;text-decoration:none;border:2px solid #fff;box-shadow:0 2px 8px #0006}
-.backbtn span{font-size:22px;line-height:1}
+.backbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;flex:none;border-radius:20px;background:#c9531c;color:#fff;font-size:15px;font-weight:700;text-decoration:none;border:2px solid #fff;box-shadow:0 2px 6px #0006}
+.backbtn span{font-size:20px;line-height:1}
 .backbtn:active{filter:brightness(.9)}
 .backbtn[hidden]{display:none}
 #allcrags[hidden]{display:none}
+
+.row #q{flex:1 1 120px;min-width:0}
+.gh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:12px;padding:8px 8px 8px 12px;margin:8px 0 6px;min-height:56px;font-size:16px}
+.gh .hs{display:flex;flex-direction:column;min-width:0}
+.gh small{color:var(--mute);font-size:12px;font-weight:400}
 
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
@@ -239,13 +244,12 @@ body:not(.pk) #pick{display:none}
 </section>
 
 <header>
-<a id="allcrags" class="backbtn" href="./" hidden><span aria-hidden="true">←</span> All crags</a>
 <div class="ht"><h1 id="gtitle"></h1></div>
 <div class="sub" id="sub"></div>
 <div class="hist" id="hist" aria-label="Grade filter"></div>
 </header>
 <div class="bar">
-<div class="row"><input type="search" id="q" placeholder="Search problem, boulder, FA, beta…" aria-label="Search"><button type="button" id="mpb">🗺 Map</button></div>
+<div class="row"><a id="allcrags" class="backbtn" href="./" hidden aria-label="Back to all crags"><span aria-hidden="true">←</span> Crags</a><input type="search" id="q" placeholder="Search problem, boulder, FA, beta…" aria-label="Search"><button type="button" id="mpb">🗺 Map</button></div>
 <div class="chips" id="sec"></div>
 <div class="row">
 <select id="sort" aria-label="Sort"><option value="guide">Guide order</option><option value="ga">Grade: easy first</option><option value="gd">Grade: hard first</option><option value="st">Stars</option></select>
@@ -368,8 +372,11 @@ function distTo(ll){if(!pos||!ll)return null;const R=6371e3,r=Math.PI/180,[a,b]=
   return{d,dir:["N","NE","E","SE","S","SW","W","NW"][Math.round(br/45)%8]}}
 const fmtD=x=>x?(x.d<1000?Math.round(x.d/5)*5+" m ":(x.d/1000).toFixed(1)+" km ")+x.dir:"";
 function sect(h,t,cls){return t?`<div${cls?` class="${cls}"`:""}><h4>${h}</h4><p>${esc(t)}</p></div>`:""}
+function rockFor(k){const own=(AR[k]||{}).r||(AR[""]||{}).r||"";if(!own)return"";
+  const hs=D.filter(x=>k===""||x.s===k||(x.s+(x.bo?" > "+x.bo:""))===k||(x.s+(x.bo?" > "+x.bo:"")).startsWith(k+" > ")).map(x=>parseFloat(x.h)).filter(v=>v>0);
+  return own+(hs.length>=3?` Problems here range from ${Math.min(...hs)} to ${Math.max(...hs)} m high.`:"")}
 function infoBody(k,showGps){const a=AR[k];if(!a)return"";const g=showGps?llFor(k):null;
-  return sect("Approach",a.a)+sect("Access & cautions",a.c,"warn")+sect("Descent",a.x)+sect("About",a.d)+sect("Highlights",a.u)+
+  return sect("Rock",rockFor(k))+sect("Approach",a.a)+sect("Access & cautions",a.c,"warn")+sect("Descent",a.x)+sect("About",a.d)+sect("Highlights",a.u)+
   (a.tg.length?`<div class="tags">${a.tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:"")+
   (g?`<div class="gps"><code>${g.ll[0].toFixed(5)}, ${g.ll[1].toFixed(5)}</code>${g.own?"":`<small style="color:var(--mute)">(parent area point)</small>`}<a href="https://www.google.com/maps/search/?api=1&query=${g.ll[0]},${g.ll[1]}" target="_blank" rel="noopener">Maps</a><button type="button" data-copy="${g.ll[0]},${g.ll[1]}">Copy</button>${pos?`<span class="dist">${fmtD(distTo(g.ll))}</span>`:""}</div>`:"")}
 function infoCard(k,title,sub,id,col,cls){if(!AR[k])return"";return `<details class="info${cls?" "+cls:""}"${col?` style="--c:${col}"`:""} data-info="${esc(id)}"${openInfo.has(id)?" open":""}><summary><span>${esc(title)}</span><small>${esc(sub)}</small></summary><div class="ib">${infoBody(k,true)}${id==="crag"?noteBlock("c"):""}</div></details>`}
@@ -460,7 +467,9 @@ function render(){
       for(const g of o.gs){
         const k=g.k,GI=D.filter(x=>x.s===g.s&&x.bo===g.bo),all=GI.length,grng=gradeRange(GI),tp=topoByKey[k]||[];
         if(!g.bo){/* the area is the boulder: climbs sit directly under it */
-          if(tp.length)h+=`<div class="gal">${tp.map(t=>topoSVG(t,null)).join("")}</div>`;
+          h+=`<div class="gh" style="--c:${col}"><span class="hs"><span>${o.gs.length>1?"Other problems":"Problems"}</span><small>${all} problem${all===1?"":"s"}${grng?" · "+esc(grng):""}${g.items.length!==all?` (${g.items.length} shown)`:""}</small></span><span class="hbt"><button type="button" class="tb${openAp.has(k)?" on":""}" data-ap="${esc(k)}">Approach</button>${tp.length?`<button type="button" class="tb${gal.has(k)?" on":""}" data-gal="${esc(k)}">Topos ${tp.length}</button>`:""}</span></div>`;
+          if(openAp.has(k))h+=apPanel(k);
+          if(tp.length&&gal.has(k))h+=`<div class="gal">${tp.map(t=>topoSVG(t,null)).join("")}</div>`;
           h+=g.items.map(p=>row(p,false)).join("");continue}
         const isB=openB.has(k)||q!=="";
         h+=`<h2 data-g="${esc(k)}" style="--c:${col}" role="button" tabindex="0" aria-expanded="${isB}"><span class="hw"><span class="chev" aria-hidden="true">▶</span><span class="hs"><span>${esc(g.bo)}${hasNote("b:"+k)?`<span class="nbdg">📝</span>`:""}</span><small>${all} problem${all===1?"":"s"}${grng?" · "+esc(grng):""}${g.items.length!==all?` (${g.items.length} shown)`:""} ${pos&&g.dd?`<span class="dist">${fmtD(g.dd)}</span>`:""}</small></span></span>${isB?`<span class="hbt"><button type="button" class="tb${openAp.has(k)?" on":""}" data-ap="${esc(k)}">Approach</button>${tp.length?`<button type="button" class="tb${gal.has(k)?" on":""}" data-gal="${esc(k)}">Topos ${tp.length}</button>`:""}</span>`:""}</h2>`;
