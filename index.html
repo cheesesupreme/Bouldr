@@ -359,7 +359,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.1.19 · updated 12 Dec 2026, 4:22 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.1.20 · updated 12 Dec 2026, 4:29 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -568,7 +568,7 @@ function fit(){const el=$("vs").firstElementChild;if(!el)return;const t=TP[el.da
 addEventListener("resize",fit);
 $("vz").addEventListener("click",()=>{$("vs").dataset.z=$("vs").dataset.z==="1"?"0":"1";fit()});
 $("vx").addEventListener("click",()=>{$("vw").classList.remove("on");document.body.style.overflow=""});
-$("vs").addEventListener("click",e=>{const el=$("vs").firstElementChild;if(!el)return;const g=e.target.closest("[data-id]"),tg=e.target.closest(".tg");const id=g?g.dataset.id:tg?tg.dataset.tk.split(":")[1]:null;if(!id||!byId[id])return;if(g&&!tg&&tagIsOn(el.dataset.tid,id))return;tagToggle(el.dataset.tid,id)});
+$("vs").addEventListener("click",e=>{const el=$("vs").firstElementChild;if(!el)return;const g=e.target.closest("[data-id]"),tg=e.target.closest(".tg");const id=g?g.dataset.id:tg?tg.dataset.tk.split(":")[1]:null;if(!id||!byId[id])return;tagToggle(el.dataset.tid,id)});
 $("vl").addEventListener("click",()=>{const off=$("vs").classList.toggle("nolines");$("vl").textContent=off?"Lines: Off":"Lines: On";$("vl").setAttribute("aria-pressed",String(!off))});
 function jump(id){open.add(id);const p=byId[id];openB.add(p.s+(p.bo?" > "+p.bo:""));openS.add(p.s);if(!document.getElementById("r"+id)){st.q="";$("q").value="";st.sec="All";st.gr.clear();st.mine="all";$("mine").value="all";st.stars=0;$("stars").value=0;all()}else render();document.getElementById("r"+id)?.scrollIntoView({block:"start"});scrollBy(0,-170)}
 $("q").value=st.q;$("sort").value=st.sort;$("stars").value=st.stars;$("mine").value=st.mine;
@@ -585,7 +585,7 @@ $("list").addEventListener("click",e=>{
   const cp=e.target.closest("[data-copy]");if(cp){try{navigator.clipboard.writeText(cp.dataset.copy).then(()=>{cp.textContent="Copied"},()=>{cp.textContent="Copy failed"})}catch(err){cp.textContent="Copy failed"}return}
   const ab=e.target.closest("[data-ap]");if(ab){const k=ab.dataset.ap;openAp.has(k)?openAp.delete(k):openAp.add(k);render();return}
   const gb=e.target.closest("[data-gal]");if(gb){const k=gb.dataset.gal;gal.has(k)?gal.delete(k):gal.add(k);render();return}
-  const tp=e.target.closest(".topo");if(tp){const lab=e.target.closest("[data-id]");if(lab&&!tp.dataset.hi&&byId[lab.dataset.id]&&!tagIsOn(tp.dataset.tid,lab.dataset.id)){tagToggle(tp.dataset.tid,lab.dataset.id);return}const tgl=e.target.closest(".tg");if(tgl&&!tp.dataset.hi){tagToggle(tp.dataset.tid,tgl.dataset.tk.split(":")[1]);return}viewer(tp.dataset.tid,tp.dataset.hi||null,tp.closest(".gal")?[...tp.closest(".gal").querySelectorAll(".topo")].map(x=>x.dataset.tid):null);return}
+  const tp=e.target.closest(".topo");if(tp){const lab=e.target.closest("[data-id]");if(lab&&!tp.dataset.hi&&byId[lab.dataset.id]){tagToggle(tp.dataset.tid,lab.dataset.id);return}const tgl=e.target.closest(".tg");if(tgl&&!tp.dataset.hi){tagToggle(tp.dataset.tid,tgl.dataset.tk.split(":")[1]);return}viewer(tp.dataset.tid,tp.dataset.hi||null,tp.closest(".gal")?[...tp.closest(".gal").querySelectorAll(".topo")].map(x=>x.dataset.tid):null);return}
   if(e.target.closest("a"))return;
   const sh=e.target.closest("h2[data-sec]");if(sh){const k=sh.dataset.sec;openS.has(k)?openS.delete(k):openS.add(k);render();return}
   const gh=e.target.closest("h2[data-g]");if(gh){const k=gh.dataset.g;openB.has(k)?openB.delete(k):openB.add(k);render();return}
