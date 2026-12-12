@@ -201,11 +201,22 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .bb .p:last-child{margin-bottom:2px}
 
 /* climb name/grade tags on topos */
-.tags{position:absolute;left:6px;top:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;line-height:1.2}
-.tg{display:none;pointer-events:auto;cursor:pointer;background:rgba(0,0,0,.72);color:#fff;border-left:4px solid var(--g,#e8692f);border-radius:5px;padding:3px 7px;font-size:12px;font-weight:600;max-width:100%}
-.tg.on{display:block}
-#vs .tg{font-size:14px;padding:4px 9px}
+.tags{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none;line-height:1.15}
+.tg{display:none;pointer-events:auto;cursor:pointer;align-items:stretch;max-width:100%;border-radius:10px;overflow:hidden;background:#111;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.6);font-size:15px}
+.tg.on{display:inline-flex}
+.tg b{color:#fff;opacity:1;padding:6px 10px;font-weight:800;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg i{font-style:normal;font-weight:800;padding:6px 10px;background:var(--g,#e8692f);color:#111;display:flex;align-items:center;white-space:nowrap}
+#vs .tg{font-size:18px}
+#vs .tg b,#vs .tg i{padding:8px 13px}
 #vs.nolines .topo svg{display:none}
+
+/* the number of the selected climb stands out on the photo */
+.lab.sel rect{fill:#e8692f;stroke:#fff;stroke-width:1.6px}
+.lab.sel text{fill:#fff}
+.lab.sel{transform-box:fill-box;transform-origin:center;transform:scale(1.7)}
+.lab{transition:transform .12s}
+.tg em{font-style:normal;font-weight:800;padding:6px 9px;background:#e8692f;color:#fff;display:flex;align-items:center;border-right:2px solid #fff}
+#vs .tg em{padding:8px 11px}
 
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
@@ -342,7 +353,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.11 · updated 12 Dec 2026, 3:49 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.15 · updated 12 Dec 2026, 4:00 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -390,16 +401,21 @@ function topoSVG(tid,hi){
     const dim=hi&&l.id!==hi?" dim":"";const c=colh(gnum(l.g));const w=(l.id===hi?3.2:2.2)*sw;
     for(const s of segs(l.p)){const d=curve(s);L+=`<g class="${dim}" data-id="${esc(l.id)}"><path class="ln" d="${d}" stroke="#000" stroke-opacity=".75" stroke-width="${w+2*sw}"/><path class="ln" d="${d}" stroke="${c}" stroke-width="${w}"/></g>`}
     const lp=l.p.find(p=>/label/.test(p[2]))||l.p.find(p=>!/hidden/.test(p[2]))||l.p[0];
-    if(lp&&l.n){const r=7*sw;B+=`<g class="lab${dim}" data-id="${esc(l.id)}"><rect x="${lp[0]-r}" y="${lp[1]-r}" width="${2*r}" height="${2*r}" rx="${1.5*sw}" fill="${l.id===hi?"#e8692f":"#fff"}"/><text x="${lp[0]}" y="${lp[1]}" style="font-size:${9*sw}px" fill="${l.id===hi?"#fff":"#000"}">${esc(l.n)}</text></g>`}
+    if(lp&&l.n){const r=7*sw;B+=`<g class="lab${dim}${tagOn(tid,l.id,hi,t.l.length)?" sel":""}" data-id="${esc(l.id)}"><rect x="${lp[0]-r}" y="${lp[1]-r}" width="${2*r}" height="${2*r}" rx="${1.5*sw}" fill="${l.id===hi?"#e8692f":"#fff"}"/><text x="${lp[0]}" y="${lp[1]}" style="font-size:${9*sw}px" fill="${l.id===hi?"#fff":"#000"}">${esc(l.n)}</text></g>`}
   }
   const cl=[...new Set([...t.l.map(l=>l.id),...D.filter(p=>p.t.includes(tid)).map(p=>p.id)])].filter(id=>byId[id]);
-  const TG=cl.map(id=>{const p=byId[id],on=tagOn(tid,id,hi,cl.length);return `<span class="tg${on?" on":""}" data-tk="${tid}:${esc(id)}" style="--g:${colh(gnum(p.g))}">${esc(p.name)}${p.g?" · "+esc(p.g):""}</span>`}).join("");
+  const nOf=Object.fromEntries(t.l.filter(l=>l.n).map(l=>[l.id,l.n]));
+  const TG=cl.map(id=>{const p=byId[id],on=tagOn(tid,id,hi,cl.length);return `<span class="tg${on?" on":""}" data-tk="${tid}:${esc(id)}" style="--g:${colh(gnum(p.g))}">${nOf[id]?`<em>${esc(nOf[id])}</em>`:""}<b>${esc(p.name)}</b><i>${esc(p.g||"proj")}</i></span>`}).join("");
   return `<div class="topo" data-tid="${tid}" data-hi="${esc(hi||"")}"><img src="${IMG[tid]||""}" alt="Topo photo" loading="lazy" width="${t.w}" height="${t.h}"><svg viewBox="0 0 ${t.w} ${t.h}" preserveAspectRatio="none">${L}${B}</svg>${TG?`<div class="tags">${TG}</div>`:""}</div>`;
 }
 /* name/grade tags: hidden unless the topo has one climb (or it is the highlighted one); tap a line, number or tag to show/hide */
 const tagSt={};
 function tagOn(tid,id,hi,n){const k=tid+":"+id;return k in tagSt?tagSt[k]:(n===1||id===hi)}
-function tagToggle(tid,id){const k=tid+":"+id;const els=[...document.querySelectorAll('.tg')].filter(x=>x.dataset.tk===k);const cur=els.length?els[0].classList.contains("on"):false;tagSt[k]=!cur;els.forEach(x=>x.classList.toggle("on",!cur))}
+function tagToggle(tid,id){const k=tid+":"+id;const els=[...document.querySelectorAll('.tg')].filter(x=>x.dataset.tk===k);const cur=els.length?els[0].classList.contains("on"):false;
+  if(!cur){/* one tag at a time: hide any other tag that was picked (single-climb topos keep theirs) */
+    document.querySelectorAll('.tags').forEach(g=>{if(g.children.length>1)g.querySelectorAll('.tg.on').forEach(x=>{if(x.dataset.tk!==k){x.classList.remove("on");tagSt[x.dataset.tk]=false}})})}
+  tagSt[k]=!cur;els.forEach(x=>x.classList.toggle("on",!cur));tagSync()}
+function tagSync(){document.querySelectorAll(".topo").forEach(tp=>{const on=new Set([...tp.querySelectorAll(".tg.on")].map(x=>x.dataset.tk.split(":")[1]));tp.querySelectorAll("svg g.lab").forEach(g=>g.classList.toggle("sel",on.has(g.dataset.id)))})}
 /* areas: approach / descent / access + GPS */
 const openInfo=new Set(),openAp=new Set();let pos=null;
 const parent=k=>k.includes(" > ")?k.slice(0,k.lastIndexOf(" > ")):(k?"":null);
@@ -525,7 +541,7 @@ function all(){drawSec();drawHist();render();saveF()}
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains("topo"))t.parentNode.style.animation="none"},true);
 let vlist=[],vi=0;
 function viewer(tid,hi,list){$("vs").classList.remove("nolines");$("vl").textContent="Lines: On";$("vl").setAttribute("aria-pressed","true");vlist=list&&list.length>1?list:[];vi=Math.max(0,vlist.indexOf(tid));vshow(tid,hi);$("vw").classList.add("on");document.body.style.overflow="hidden"}
-function vshow(tid,hi){const t=TP[tid];$("vt").textContent=hi&&byId[hi]?`${byId[hi].name} · ${byId[hi].g}`:t.k.split(" > ").pop();$("vs").innerHTML=topoSVG(tid,hi);$("vs").dataset.z="0";$("vs").scrollTo(0,0);fit();
+function vshow(tid,hi){const t=TP[tid];$("vt").textContent=hi&&byId[hi]?`${byId[hi].name} · ${byId[hi].g||"proj"}`:t.k.split(" > ").pop();$("vs").innerHTML=topoSVG(tid,hi);$("vs").dataset.z="0";$("vs").scrollTo(0,0);fit();
   const n=vlist.length;$("vn").hidden=n<2;if(n>1){$("vc").textContent=`Topo ${vi+1} of ${n}`;$("vp").disabled=vi===0;$("vnx").disabled=vi===n-1}}
 function vstep(d){const j=vi+d;if(j<0||j>=vlist.length)return;vi=j;vshow(vlist[j],null)}
 $("vp").addEventListener("click",()=>vstep(-1));$("vnx").addEventListener("click",()=>vstep(1));
