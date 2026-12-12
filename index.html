@@ -360,7 +360,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.2.0 · updated 12 Dec 2026, 6:25 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.2.1 · updated 12 Dec 2026, 6:35 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -873,10 +873,16 @@ async function saveCrag(e){
   setStat(e,"Saving guide…",true);
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   const url="crags/"+e.file;
-  try{const r=await fetch(url);if(!r.ok)throw 0;const rc=r.clone();await r.arrayBuffer();
-    try{const c=await caches.open("crag-data");if(!(await c.match(url)))await c.put(url,rc)}catch(_){}}
+  let photos=[];
+  try{const r=await fetch(url);if(!r.ok)throw 0;const rc=r.clone();const txt=await r.text();
+    try{const c=await caches.open("crag-data");if(!(await c.match(url)))await c.put(url,rc)}catch(_){}
+    try{if(!(window.CRAGS&&window.CRAGS[e.id]))(0,eval)(txt);photos=Object.values(window.CRAGS[e.id].IMG||{})}catch(_){}}
   catch(_){setStat(e,"Couldn't download the guide. Check your signal and try again.",false);return false}
   let ok=true,note="";
+  if(photos.length){let n=0,bad=0,i=0;const upd=()=>setStat(e,`Saving photos… ${Math.round((n+bad)/photos.length*100)}%`,true);upd();
+    const wk=async()=>{while(i<photos.length){const u=photos[i++];try{const cc=await caches.open("crag-data");if(!(await cc.match(u))){const r=await fetch(u);if(!r.ok)throw 0;await cc.put(u,r.clone());await r.blob()}n++}catch(_){bad++}if((n+bad)%6===0)upd()}};
+    await Promise.all([wk(),wk(),wk(),wk()]);
+    if(bad){ok=false;note=` ${bad} of ${photos.length} photos failed. Check your signal and try again.`}}
   if(e.bbox){
     if(!tdb){ok=false;note=" Map background can't be stored in this browser view."}
     else{const L=tileListFor(e.bbox);let done=0,fail=0,bytes=0,i=0;
