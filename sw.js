@@ -1,5 +1,5 @@
 /* Offline cache. Shell files: show the saved copy now, refresh in the background. Crag data files have a content hash in their name, so they are cached for good. */
-const SHELL="shell-8185c652",DATA="crag-data";
+const SHELL="shell-65960758",DATA="crag-data";
 const ASSETS=["./","index.html","crags/index.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!==DATA).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

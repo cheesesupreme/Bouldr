@@ -223,6 +223,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .topo.hs g.gy:not(.lab) path:last-child{stroke:#c4c8ca;stroke-opacity:.55}
 .topo.hs g.lab.gy{opacity:.55}
 .topo.hs g.lab.gy rect{fill:#d5d8da}
+@media (hover:hover) and (pointer:fine){#vs[data-z="1"] .topo{cursor:grab}#vw .top button:hover,#vw .nav button:hover:not(:disabled){background:#222}}
 
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
@@ -359,7 +360,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.1.20 · updated 12 Dec 2026, 4:29 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.2.0 · updated 12 Dec 2026, 6:25 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -555,7 +556,7 @@ function all(){drawSec();drawHist();render();saveF()}
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains("topo"))t.parentNode.style.animation="none"},true);
 let vlist=[],vi=0;
 function viewer(tid,hi,list){$("vs").classList.remove("nolines");$("vl").textContent="Lines: On";$("vl").setAttribute("aria-pressed","true");vlist=list&&list.length>1?list:[];vi=Math.max(0,vlist.indexOf(tid));vshow(tid,hi);$("vw").classList.add("on");document.body.style.overflow="hidden"}
-function vshow(tid,hi){const t=TP[tid];$("vt").textContent=hi&&byId[hi]?`${byId[hi].name} · ${byId[hi].g||"proj"}`:t.k.split(" > ").pop();$("vs").innerHTML=topoSVG(tid,hi);$("vs").dataset.z="0";$("vs").scrollTo(0,0);fit();
+function vshow(tid,hi){const t=TP[tid];$("vt").textContent=hi&&byId[hi]?`${byId[hi].name} · ${byId[hi].g||"proj"}`:t.k.split(" > ").pop();$("vs").innerHTML=topoSVG(tid,hi);$("vs").dataset.z="0";$("vs").dataset.zs="";$("vs").scrollTo(0,0);fit();
   const n=vlist.length;$("vn").hidden=n<2;if(n>1){$("vc").textContent=`Topo ${vi+1} of ${n}`;$("vp").disabled=vi===0;$("vnx").disabled=vi===n-1}}
 function vstep(d){const j=vi+d;if(j<0||j>=vlist.length)return;vi=j;vshow(vlist[j],null)}
 $("vp").addEventListener("click",()=>vstep(-1));$("vnx").addEventListener("click",()=>vstep(1));
@@ -564,9 +565,21 @@ addEventListener("keydown",e=>{if(!$("vw").classList.contains("on"))return;if(e.
 vs.addEventListener("touchstart",e=>{if(e.touches.length!==1||vs.dataset.z==="1"){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 vs.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){vstep(dx<0?1:-1);vs.dataset.sw=Date.now()}},{passive:true});
 vs.addEventListener("click",e=>{if(vs.dataset.sw&&Date.now()-vs.dataset.sw<400){e.stopImmediatePropagation()}},true)}
-function fit(){const el=$("vs").firstElementChild;if(!el)return;const t=TP[el.dataset.tid];const z=+$("vs").dataset.z;const W=innerWidth,H=innerHeight-60;let w=Math.min(W,H*t.w/t.h);if(z)w*=2.2;el.style.width=w+"px";$("vz").textContent=z?"Fit":"Zoom"}
+function fit(){const el=$("vs").firstElementChild;if(!el)return;const t=TP[el.dataset.tid];const z=+$("vs").dataset.z;const W=innerWidth,H=innerHeight-60;let w=Math.min(W,H*t.w/t.h);const zs=+$("vs").dataset.zs;if(zs>1)w*=zs;else if(z)w*=2.2;el.style.width=w+"px";$("vz").textContent=z?"Fit":"Zoom"}
 addEventListener("resize",fit);
-$("vz").addEventListener("click",()=>{$("vs").dataset.z=$("vs").dataset.z==="1"?"0":"1";fit()});
+$("vz").addEventListener("click",()=>{$("vs").dataset.zs="";$("vs").dataset.z=$("vs").dataset.z==="1"?"0":"1";fit()});
+/* PC: mouse wheel zoom (towards the cursor), drag to pan when zoomed, +/- keys */
+{const vs=$("vs");
+function vzoom(f,cx,cy){const el=vs.firstElementChild;if(!el)return;const cur=+vs.dataset.zs>1?+vs.dataset.zs:(vs.dataset.z==="1"?2.2:1),ns=Math.max(1,Math.min(6,cur*f));if(ns===cur)return;
+  const r=el.getBoundingClientRect(),fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;vs.dataset.zs=ns<1.02?"":String(ns);vs.dataset.z=ns<1.02?"0":"1";fit();
+  const r2=el.getBoundingClientRect(),vr=vs.getBoundingClientRect();vs.scrollLeft+=r2.left+fx*r2.width-cx;vs.scrollTop+=r2.top+fy*r2.height-cy}
+vs.addEventListener("wheel",e=>{e.preventDefault();vzoom(2**(-e.deltaY*(e.deltaMode?.05:.0022)),e.clientX,e.clientY)},{passive:false});
+addEventListener("keydown",e=>{if(!$("vw").classList.contains("on"))return;if(e.key==="+"||e.key==="="){const r=vs.getBoundingClientRect();vzoom(1.4,r.left+r.width/2,r.top+r.height/2)}else if(e.key==="-"||e.key==="_"){const r=vs.getBoundingClientRect();vzoom(1/1.4,r.left+r.width/2,r.top+r.height/2)}else if(e.key==="0"){vs.dataset.zs="";vs.dataset.z="0";fit()}});
+let dg=null,dm=false;
+vs.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||vs.dataset.z!=="1")return;dg={x:e.clientX,y:e.clientY,l:vs.scrollLeft,t:vs.scrollTop};dm=false});
+addEventListener("pointermove",e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dm&&Math.hypot(dx,dy)<5)return;dm=true;vs.style.cursor="grabbing";vs.scrollLeft=dg.l-dx;vs.scrollTop=dg.t-dy});
+addEventListener("pointerup",()=>{if(dg){dg=null;vs.style.cursor="";if(dm)vs.dataset.sw=Date.now()}});
+}
 $("vx").addEventListener("click",()=>{$("vw").classList.remove("on");document.body.style.overflow=""});
 $("vs").addEventListener("click",e=>{const el=$("vs").firstElementChild;if(!el)return;const g=e.target.closest("[data-id]"),tg=e.target.closest(".tg");const id=g?g.dataset.id:tg?tg.dataset.tk.split(":")[1]:null;if(!id||!byId[id])return;tagToggle(el.dataset.tid,id)});
 $("vl").addEventListener("click",()=>{const off=$("vs").classList.toggle("nolines");$("vl").textContent=off?"Lines: Off":"Lines: On";$("vl").setAttribute("aria-pressed",String(!off))});
@@ -931,6 +944,7 @@ addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);if(!p)return;
     PM.cx-=(nm.x-pm.x)/sc;PM.cy-=(nm.y-pm.y)/sc;if(pd>0&&nd>0)zoomAt(nm.x-r.left,nm.y-r.top,nd/pd);else mapDraw();pd=nd}});
 const pend=e=>{if(!ptr.delete(e.pointerId))return;pd=0;if(ptr.size===2){const[a,b]=[...ptr.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}setTimeout(()=>{pkMoved=false},60)};
 addEventListener("pointerup",pend);addEventListener("pointercancel",pend);
+pkv.addEventListener("wheel",e=>{e.preventDefault();const r=pkv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,2**(-e.deltaY*(e.deltaMode?.05:.0022)))},{passive:false});
 pkv.addEventListener("dblclick",e=>{if(e.target.closest(".pkmz,.pkdot"))return;const r=pkv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,2)});
 $p("pkzi").addEventListener("click",()=>zoomAt(pkv.clientWidth/2,pkv.clientHeight/2,1.6));
 $p("pkzo").addEventListener("click",()=>zoomAt(pkv.clientWidth/2,pkv.clientHeight/2,1/1.6));
