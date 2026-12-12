@@ -218,6 +218,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .tg em{font-style:normal;font-weight:800;padding:6px 9px;background:#e8692f;color:#fff;display:flex;align-items:center;border-right:2px solid #fff}
 #vs .tg em{padding:8px 11px}
 
+/* with a climb selected, every other line goes grey so overlapping lines can be told apart */
+.topo.hs g.gy:not(.lab) path:first-child{stroke-opacity:.25}
+.topo.hs g.gy:not(.lab) path:last-child{stroke:#c4c8ca;stroke-opacity:.55}
+.topo.hs g.lab.gy{opacity:.55}
+.topo.hs g.lab.gy rect{fill:#d5d8da}
+
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
 #pick header{padding-bottom:18px}
@@ -353,7 +359,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.1.17 · updated 12 Dec 2026, 4:07 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.1.18 · updated 12 Dec 2026, 4:14 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -392,14 +398,19 @@ const $=id=>document.getElementById(id);
 const secs=["All",...new Set(D.map(p=>p.s))];
 
 /* topo rendering: Catmull-Rom through visible points, halo + grade colour, numbered label */
-function segs(pts){const out=[];let cur=[];for(const p of pts){if(/hidden/.test(p[2])){if(cur.length>1)out.push(cur);cur=[];}else cur.push(p)}if(cur.length>1)out.push(cur);return out}
+function segs(pts){/* solid runs, plus dotted runs for the parts theCrag marks "hidden" (behind the rock); a dotted run reaches the visible point on each side so the line stays joined */
+  const out=[];let i=0;const hid=p=>/hidden/.test(p[2]);
+  while(i<pts.length){const h=hid(pts[i]);let j=i;while(j<pts.length&&hid(pts[j])===h)j++;
+    let run=pts.slice(i,j);if(h){if(i>0)run.unshift(pts[i-1]);if(j<pts.length)run.push(pts[j])}
+    if(run.length>1)out.push({p:run,d:h});i=j}
+  return out}
 function curve(c){let d=`M${c[0][0]} ${c[0][1]}`;for(let i=0;i<c.length-1;i++){const p0=c[i-1]||c[i],p1=c[i],p2=c[i+1],p3=c[i+2]||p2;d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)},${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)},${p2[0]} ${p2[1]}`}return d}
 function topoSVG(tid,hi){
   const t=TP[tid];const sw=Math.max(t.w,t.h)/320;let L="",B="";
   const lines=[...t.l].sort((a,b)=>(a.id===hi)-(b.id===hi));
   for(const l of lines){
     const dim=hi&&l.id!==hi?" dim":"";const c=colh(gnum(l.g));const w=(l.id===hi?3.2:2.2)*sw;
-    for(const s of segs(l.p)){const d=curve(s);L+=`<g class="${dim}" data-id="${esc(l.id)}"><path class="ln" d="${d}" stroke="#000" stroke-opacity=".75" stroke-width="${w+2*sw}"/><path class="ln" d="${d}" stroke="${c}" stroke-width="${w}"/></g>`}
+    for(const s of segs(l.p)){const d=curve(s.p),da=s.d?` stroke-dasharray="${(3.2*sw).toFixed(1)} ${(3.2*sw).toFixed(1)}"`:"";L+=`<g class="${dim}" data-id="${esc(l.id)}"><path class="ln" d="${d}" stroke="#000" stroke-opacity=".75" stroke-width="${w+2*sw}"${da}/><path class="ln" d="${d}" stroke="${c}" stroke-width="${w}"${da}/></g>`}
     const lp=l.p.find(p=>/label/.test(p[2]))||l.p.find(p=>!/hidden/.test(p[2]))||l.p[0];
     if(lp&&l.n){const r=7*sw;B+=`<g class="lab${dim}${tagOn(tid,l.id,hi,t.l.length)?" sel":""}" data-id="${esc(l.id)}"><rect x="${lp[0]-r}" y="${lp[1]-r}" width="${2*r}" height="${2*r}" rx="${1.5*sw}" fill="${l.id===hi?"#e8692f":"#fff"}"/><text x="${lp[0]}" y="${lp[1]}" style="font-size:${9*sw}px" fill="${l.id===hi?"#fff":"#000"}">${esc(l.n)}</text></g>`}
   }
@@ -415,7 +426,9 @@ function tagToggle(tid,id){const k=tid+":"+id;const els=[...document.querySelect
   if(!cur){/* one tag at a time: hide any other tag that was picked (single-climb topos keep theirs) */
     document.querySelectorAll('.tags').forEach(g=>{if(g.children.length>1)g.querySelectorAll('.tg.on').forEach(x=>{if(x.dataset.tk!==k){x.classList.remove("on");tagSt[x.dataset.tk]=false}})})}
   tagSt[k]=!cur;els.forEach(x=>x.classList.toggle("on",!cur));tagSync()}
-function tagSync(){document.querySelectorAll(".topo").forEach(tp=>{const on=new Set([...tp.querySelectorAll(".tg.on")].map(x=>x.dataset.tk.split(":")[1]));tp.querySelectorAll("svg g.lab").forEach(g=>g.classList.toggle("sel",on.has(g.dataset.id)))})}
+function tagSync(){document.querySelectorAll(".topo").forEach(tp=>{const on=new Set([...tp.querySelectorAll(".tg.on")].map(x=>x.dataset.tk.split(":")[1]));const svg=tp.querySelector("svg");if(!svg)return;
+  tp.classList.toggle("hs",on.size>0);const first=svg.querySelector("g.lab");
+  svg.querySelectorAll("g[data-id]").forEach(g=>{const lab=g.classList.contains("lab"),s=on.has(g.dataset.id);g.classList.toggle("gy",on.size>0&&!s);if(lab)g.classList.toggle("sel",s);if(s){if(lab)svg.appendChild(g);else svg.insertBefore(g,first)}})})}
 /* areas: approach / descent / access + GPS */
 const openInfo=new Set(),openAp=new Set();let pos=null;
 const parent=k=>k.includes(" > ")?k.slice(0,k.lastIndexOf(" > ")):(k?"":null);
