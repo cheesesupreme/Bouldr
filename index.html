@@ -225,6 +225,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .topo.hs g.lab.gy rect{fill:#d5d8da}
 @media (hover:hover) and (pointer:fine){#vs[data-z="1"] .topo{cursor:grab}#vw .top button:hover,#vw .nav button:hover:not(:disabled){background:#222}}
 
+.mk .dot.ar{width:36px;height:36px;margin:-18px 0 0 -18px;font-size:13px;line-height:32px;border-width:3px}
+.mk.am .lb{left:24px;top:-11px;font-size:13px;font-weight:700}
+.lab{transform-box:fill-box;transform-origin:center}
+.backbtn svg{width:22px;height:22px;display:block;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.backbtn.home{padding:0;width:44px;justify-content:center}
+
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
 #pick header{padding-bottom:18px}
@@ -300,7 +306,7 @@ body:not(.pk) #pick{display:none}
 <div class="hist" id="hist" aria-label="Grade filter"></div>
 </header>
 <div class="bar">
-<div class="row"><a id="allcrags" class="backbtn" href="./" hidden aria-label="Back to all crags"><span aria-hidden="true">←</span> Crags</a><input type="search" id="q" placeholder="Search problem, boulder, FA, beta…" aria-label="Search"><button type="button" id="mpb">🗺 Map</button></div>
+<div class="row"><a id="allcrags" class="backbtn home" href="./" hidden aria-label="Back to all crags" title="All crags"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg></a><input type="search" id="q" placeholder="Search problem, boulder, FA, beta…" aria-label="Search"><button type="button" id="mpb">🗺 Map</button></div>
 <div class="chips" id="sec"></div>
 <div class="row">
 <select id="sort" aria-label="Sort"><option value="guide">Guide order</option><option value="ga">Grade: easy first</option><option value="gd">Grade: hard first</option><option value="st">Stars</option></select>
@@ -360,7 +366,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.2.1 · updated 12 Dec 2026, 6:35 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.2.3 · updated 12 Dec 2026, 7:03 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -625,7 +631,7 @@ const MSRC=[
 const SCOL=["#e8692f","#2f9e72","#3c8dbc","#a24fb8","#c9962a","#d9534f","#6b7a8f"];
 let mloc=null,mw=null,follow=false,trackOn=false,mResume=false,compassH=null,oriOn=false,meRaf=0,mtt=0;
 let mapOn=false,msrc=0,mz=17,mcx=.5,mcy=.5,mInit=false,wantC=false,mFrom=false;
-const MK=[],tiles=new Map();
+const MK=[],AM=[],tiles=new Map(),MAPSPLIT=16.4;let hasAreaLvl=false;
 const mpv=$("mpv"),mpt=$("mpt"),mpm=$("mpm");
 const mxy=(lat,lng)=>{const s=Math.sin(lat*Math.PI/180);return[(lng+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
 const mscale=()=>256*2**mz;
@@ -645,7 +651,17 @@ function mapBuild(){
     el.innerHTML=`<button type="button" class="dot${g.own?"":" ap"}" style="--c:${c}" aria-label="${esc(g.name)}, ${g.n} problems${g.own?"":" (approximate position)"}">${g.n}</button><span class="lb">${esc(g.name)}</span>`;
     el.querySelector(".dot").addEventListener("click",()=>{if(!moved)goBoulder(g.k)});
     mpm.appendChild(el);MK.push({g,el,lb:el.querySelector(".lb"),mx,my,w:g.name.length*6.6+14})}
-  MK.sort((a,b)=>b.g.n-a.g.n);
+  /* area level: one marker per area, shown while zoomed out; boulders appear when zoomed in (MAPSPLIT) */
+  const bySec=new Map();for(const m of MK){if(!bySec.has(m.g.s))bySec.set(m.g.s,[]);bySec.get(m.g.s).push(m)}
+  hasAreaLvl=bySec.size>1&&[...bySec.values()].some(a=>a.length>1);
+  if(hasAreaLvl){for(const [sn,ms] of bySec){
+    const own=AR[sn]&&AR[sn].ll,[mx,my]=own?mxy(own[0],own[1]):[ms.reduce((t,m)=>t+m.mx,0)/ms.length,ms.reduce((t,m)=>t+m.my,0)/ms.length];
+    const n=ms.reduce((t,m)=>t+m.g.n,0),c=SCOL[Math.max(0,secs.indexOf(sn)-1)%SCOL.length];
+    const el=document.createElement("div");el.className="mk am";
+    el.innerHTML=`<button type="button" class="dot ar" style="--c:${c}" aria-label="${esc(sn)} area, ${n} problems">${n}</button><span class="lb">${esc(sn)}</span>`;
+    el.querySelector(".dot").addEventListener("click",()=>{if(!moved)goArea(sn)});
+    mpm.appendChild(el);AM.push({g:{s:sn,name:sn,n},el,lb:el.querySelector(".lb"),mx,my,w:sn.length*6.6+14,area:true})}}
+  MK.sort((a,b)=>b.g.n-a.g.n);AM.sort((a,b)=>b.g.n-a.g.n);
   $("mpleg").innerHTML=secs.slice(1).map((s,i)=>`<span><i style="background:${SCOL[i%SCOL.length]}"></i>${esc(s)}</span>`).join("")+`<em id="mpat"></em>`;
 }
 function mapFit(){
@@ -675,8 +691,10 @@ function mapDraw(){
     if(Math.abs(t.tz-tz)>2||l>W+sz||tp>H+sz||l+sz*2<0||tp+sz*2<0){t.img.remove();tiles.delete(k);continue}
     t.img.style.width=t.img.style.height=Math.ceil(sz)+"px";t.img.style.left=Math.round(l)+"px";t.img.style.top=Math.round(tp)+"px"}
   /* markers + label collision (biggest boulders get labels first) */
-  const boxes=[],vis=[];
-  for(const m of MK){
+  const boxes=[],vis=[],areaMode=hasAreaLvl&&mz<MAPSPLIT;
+  for(const m of AM)if(!areaMode)m.el.style.display="none";
+  for(const m of MK.concat(areaMode?AM:[])){
+    if(areaMode&&!m.area){m.el.style.display="none";continue}
     const x=X(m.mx),y=Y(m.my);
     if(x<-40||y<-40||x>W+40||y>H+40){m.el.style.display="none";continue}
     m.el.style.display="";m.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;m.x=x;m.y=y;vis.push(m)}
@@ -821,6 +839,16 @@ $("mpx").addEventListener("click",()=>mapClose());
 $("mpback").addEventListener("click",()=>{$("mpback").hidden=true;mapOpen()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mapOn)mapClose()});
 const findH=k=>[...document.querySelectorAll("h2[data-g]")].find(h=>h.dataset.g===k)||[...document.querySelectorAll("h2[data-sec]")].find(h=>h.dataset.sec===k.split(" > ")[0]);
+function goArea(sn){
+  mapClose();openS.add(sn);
+  if(st.sort!=="guide"){st.sort="guide";$("sort").value="guide"}
+  const f=()=>document.querySelector(`h2[data-sec="${CSS.escape(sn)}"]`);
+  render();let h=f();
+  if(!h){st.q="";$("q").value="";st.sec="All";st.gr.clear();st.mine="all";$("mine").value="all";st.stars=0;$("stars").value=0;all();h=f()}
+  else saveF();
+  $("mpback").hidden=false;
+  setTimeout(()=>{const x=f();if(x){x.scrollIntoView({block:"start"});scrollBy(0,-170)}},80);
+}
 function goBoulder(k){
   mapClose();openB.add(k);openS.add(k.split(" > ")[0]);
   if(st.sort!=="guide"){st.sort="guide";$("sort").value="guide"}
