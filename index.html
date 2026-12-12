@@ -200,6 +200,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .bb{margin:0 0 12px 10px;padding:2px 0 0 10px;border-left:4px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:0 0 0 6px}
 .bb .p:last-child{margin-bottom:2px}
 
+/* climb name/grade tags on topos */
+.tags{position:absolute;left:6px;top:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;line-height:1.2}
+.tg{display:none;pointer-events:auto;cursor:pointer;background:rgba(0,0,0,.72);color:#fff;border-left:4px solid var(--g,#e8692f);border-radius:5px;padding:3px 7px;font-size:12px;font-weight:600;max-width:100%}
+.tg.on{display:block}
+#vs .tg{font-size:14px;padding:4px 9px}
+#vs.nolines .topo svg{display:none}
+
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
 #pick header{padding-bottom:18px}
@@ -293,7 +300,7 @@ body:not(.pk) #pick{display:none}
 <div id="mpsc"></div>
 <div class="mzc"><button type="button" class="mc" id="mpin" aria-label="Zoom in">+</button><button type="button" class="mc" id="mpout" aria-label="Zoom out">−</button></div></div>
 <div class="leg" id="mpleg"></div></div>
-<div id="vw" role="dialog" aria-label="Topo"><div class="top"><span id="vt"></span><span><button id="vz" type="button">Zoom</button> <button id="vx" type="button" aria-label="Close">✕</button></span></div><div id="vs"></div><div class="nav" id="vn" hidden><button type="button" id="vp">← Previous</button><span id="vc"></span><button type="button" id="vnx">Next →</button></div></div>
+<div id="vw" role="dialog" aria-label="Topo"><div class="top"><span id="vt"></span><span><button id="vl" type="button" aria-pressed="true">Lines: On</button> <button id="vz" type="button">Zoom</button> <button id="vx" type="button" aria-label="Close">✕</button></span></div><div id="vs"></div><div class="nav" id="vn" hidden><button type="button" id="vp">← Previous</button><span id="vc"></span><button type="button" id="vnx">Next →</button></div></div>
 <footer><span id="ftsrc"></span> Tap 🗺 Map to see where every boulder is. Use “Save offline” on the map while you have signal to keep the background map on this device. Tap an area, then a boulder, to show its problems, then tap a problem for beta and its topo; tap the topo to go full screen. Tick totals on areas are approximate bouldering figures from theCrag. Your own ticks and notes are saved on this device only. Help and backup are behind the ⓘ button on the home screen (tap <b>← All crags</b>).</footer>
 
 <div id="hp" role="dialog" aria-modal="true" aria-label="Help"><div class="hpsheet"><div class="hphead"><b>How to use these guides</b><button type="button" id="hpx" aria-label="Close">✕</button></div><div class="hpbody">
@@ -335,7 +342,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.10 · updated 12 Dec 2026, 3:36 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.11 · updated 12 Dec 2026, 3:49 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -385,8 +392,14 @@ function topoSVG(tid,hi){
     const lp=l.p.find(p=>/label/.test(p[2]))||l.p.find(p=>!/hidden/.test(p[2]))||l.p[0];
     if(lp&&l.n){const r=7*sw;B+=`<g class="lab${dim}" data-id="${esc(l.id)}"><rect x="${lp[0]-r}" y="${lp[1]-r}" width="${2*r}" height="${2*r}" rx="${1.5*sw}" fill="${l.id===hi?"#e8692f":"#fff"}"/><text x="${lp[0]}" y="${lp[1]}" style="font-size:${9*sw}px" fill="${l.id===hi?"#fff":"#000"}">${esc(l.n)}</text></g>`}
   }
-  return `<div class="topo" data-tid="${tid}" data-hi="${esc(hi||"")}"><img src="${IMG[tid]||""}" alt="Topo photo" loading="lazy" width="${t.w}" height="${t.h}"><svg viewBox="0 0 ${t.w} ${t.h}" preserveAspectRatio="none">${L}${B}</svg></div>`;
+  const cl=[...new Set([...t.l.map(l=>l.id),...D.filter(p=>p.t.includes(tid)).map(p=>p.id)])].filter(id=>byId[id]);
+  const TG=cl.map(id=>{const p=byId[id],on=tagOn(tid,id,hi,cl.length);return `<span class="tg${on?" on":""}" data-tk="${tid}:${esc(id)}" style="--g:${colh(gnum(p.g))}">${esc(p.name)}${p.g?" · "+esc(p.g):""}</span>`}).join("");
+  return `<div class="topo" data-tid="${tid}" data-hi="${esc(hi||"")}"><img src="${IMG[tid]||""}" alt="Topo photo" loading="lazy" width="${t.w}" height="${t.h}"><svg viewBox="0 0 ${t.w} ${t.h}" preserveAspectRatio="none">${L}${B}</svg>${TG?`<div class="tags">${TG}</div>`:""}</div>`;
 }
+/* name/grade tags: hidden unless the topo has one climb (or it is the highlighted one); tap a line, number or tag to show/hide */
+const tagSt={};
+function tagOn(tid,id,hi,n){const k=tid+":"+id;return k in tagSt?tagSt[k]:(n===1||id===hi)}
+function tagToggle(tid,id){const k=tid+":"+id;const els=[...document.querySelectorAll('.tg')].filter(x=>x.dataset.tk===k);const cur=els.length?els[0].classList.contains("on"):false;tagSt[k]=!cur;els.forEach(x=>x.classList.toggle("on",!cur))}
 /* areas: approach / descent / access + GPS */
 const openInfo=new Set(),openAp=new Set();let pos=null;
 const parent=k=>k.includes(" > ")?k.slice(0,k.lastIndexOf(" > ")):(k?"":null);
@@ -511,7 +524,7 @@ function render(){
 function all(){drawSec();drawHist();render();saveF()}
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains("topo"))t.parentNode.style.animation="none"},true);
 let vlist=[],vi=0;
-function viewer(tid,hi,list){vlist=list&&list.length>1?list:[];vi=Math.max(0,vlist.indexOf(tid));vshow(tid,hi);$("vw").classList.add("on");document.body.style.overflow="hidden"}
+function viewer(tid,hi,list){$("vs").classList.remove("nolines");$("vl").textContent="Lines: On";$("vl").setAttribute("aria-pressed","true");vlist=list&&list.length>1?list:[];vi=Math.max(0,vlist.indexOf(tid));vshow(tid,hi);$("vw").classList.add("on");document.body.style.overflow="hidden"}
 function vshow(tid,hi){const t=TP[tid];$("vt").textContent=hi&&byId[hi]?`${byId[hi].name} · ${byId[hi].g}`:t.k.split(" > ").pop();$("vs").innerHTML=topoSVG(tid,hi);$("vs").dataset.z="0";$("vs").scrollTo(0,0);fit();
   const n=vlist.length;$("vn").hidden=n<2;if(n>1){$("vc").textContent=`Topo ${vi+1} of ${n}`;$("vp").disabled=vi===0;$("vnx").disabled=vi===n-1}}
 function vstep(d){const j=vi+d;if(j<0||j>=vlist.length)return;vi=j;vshow(vlist[j],null)}
@@ -525,7 +538,8 @@ function fit(){const el=$("vs").firstElementChild;if(!el)return;const t=TP[el.da
 addEventListener("resize",fit);
 $("vz").addEventListener("click",()=>{$("vs").dataset.z=$("vs").dataset.z==="1"?"0":"1";fit()});
 $("vx").addEventListener("click",()=>{$("vw").classList.remove("on");document.body.style.overflow=""});
-$("vs").addEventListener("click",e=>{const g=e.target.closest("[data-id]");if(!g||!byId[g.dataset.id])return;$("vx").click();jump(g.dataset.id)});
+$("vs").addEventListener("click",e=>{const el=$("vs").firstElementChild;if(!el)return;const g=e.target.closest("[data-id]"),tg=e.target.closest(".tg");const id=g?g.dataset.id:tg?tg.dataset.tk.split(":")[1]:null;if(!id||!byId[id])return;tagToggle(el.dataset.tid,id)});
+$("vl").addEventListener("click",()=>{const off=$("vs").classList.toggle("nolines");$("vl").textContent=off?"Lines: Off":"Lines: On";$("vl").setAttribute("aria-pressed",String(!off))});
 function jump(id){open.add(id);const p=byId[id];openB.add(p.s+(p.bo?" > "+p.bo:""));openS.add(p.s);if(!document.getElementById("r"+id)){st.q="";$("q").value="";st.sec="All";st.gr.clear();st.mine="all";$("mine").value="all";st.stars=0;$("stars").value=0;all()}else render();document.getElementById("r"+id)?.scrollIntoView({block:"start"});scrollBy(0,-170)}
 $("q").value=st.q;$("sort").value=st.sort;$("stars").value=st.stars;$("mine").value=st.mine;
 $("q").addEventListener("input",e=>{st.q=e.target.value;render();saveF()});
@@ -541,7 +555,7 @@ $("list").addEventListener("click",e=>{
   const cp=e.target.closest("[data-copy]");if(cp){try{navigator.clipboard.writeText(cp.dataset.copy).then(()=>{cp.textContent="Copied"},()=>{cp.textContent="Copy failed"})}catch(err){cp.textContent="Copy failed"}return}
   const ab=e.target.closest("[data-ap]");if(ab){const k=ab.dataset.ap;openAp.has(k)?openAp.delete(k):openAp.add(k);render();return}
   const gb=e.target.closest("[data-gal]");if(gb){const k=gb.dataset.gal;gal.has(k)?gal.delete(k):gal.add(k);render();return}
-  const tp=e.target.closest(".topo");if(tp){const lab=e.target.closest("[data-id]");if(lab&&!tp.dataset.hi&&byId[lab.dataset.id]){jump(lab.dataset.id);return}viewer(tp.dataset.tid,tp.dataset.hi||null,tp.closest(".gal")?[...tp.closest(".gal").querySelectorAll(".topo")].map(x=>x.dataset.tid):null);return}
+  const tp=e.target.closest(".topo");if(tp){const lab=e.target.closest("[data-id]");if(lab&&!tp.dataset.hi&&byId[lab.dataset.id]){tagToggle(tp.dataset.tid,lab.dataset.id);return}const tgl=e.target.closest(".tg");if(tgl&&!tp.dataset.hi){tagToggle(tp.dataset.tid,tgl.dataset.tk.split(":")[1]);return}viewer(tp.dataset.tid,tp.dataset.hi||null,tp.closest(".gal")?[...tp.closest(".gal").querySelectorAll(".topo")].map(x=>x.dataset.tid):null);return}
   if(e.target.closest("a"))return;
   const sh=e.target.closest("h2[data-sec]");if(sh){const k=sh.dataset.sec;openS.has(k)?openS.delete(k):openS.add(k);render();return}
   const gh=e.target.closest("h2[data-g]");if(gh){const k=gh.dataset.g;openB.has(k)?openB.delete(k):openB.add(k);render();return}
