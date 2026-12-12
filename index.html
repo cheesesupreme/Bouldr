@@ -110,7 +110,7 @@ h2[aria-expanded=true] .chev{transform:rotate(90deg)}
 .ex p{margin:0;white-space:pre-line}
 .ex .fa{font-size:13px;color:var(--mute)}
 .ex a{color:var(--acc2)}
-.topo{position:relative;border-radius:10px;overflow:hidden;background:#000;cursor:zoom-in;line-height:0}
+.topo{position:relative;border-radius:10px;overflow:hidden;background:linear-gradient(90deg,#2a2f2b 25%,#3a413c 50%,#2a2f2b 75%) 0 0/200% 100%;animation:skm 1.3s linear infinite;cursor:zoom-in;line-height:0}
 .topo img{width:100%;height:auto;display:block}
 .topo svg{position:absolute;inset:0;width:100%;height:100%}
 .ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -191,6 +191,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .gh .hs{display:flex;flex-direction:column;min-width:0}
 .gh small{color:var(--mute);font-size:12px;font-weight:400}
 
+#vw .nav{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));color:#ddd;font-size:14px}
+#vw .nav[hidden]{display:none}
+#vw .nav button{height:44px;min-width:110px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;font:inherit;padding:0 14px;cursor:pointer}
+#vw .nav button:disabled{opacity:.35;cursor:default}
+
+/* an opened boulder tabs its climbs in, like an opened area does */
+.bb{margin:0 0 12px 10px;padding:2px 0 0 10px;border-left:4px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:0 0 0 6px}
+.bb .p:last-child{margin-bottom:2px}
+
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
 #pick header{padding-bottom:18px}
@@ -233,6 +242,20 @@ body:not(.pk) #pick{display:none}
 
 .hpver{margin:14px 0 2px;text-align:center;font-size:12px;color:var(--mute,#888)}
 
+/* loading placeholders */
+@keyframes skm{to{background-position:-200% 0}}
+.skb{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 45%,var(--card)) 50%,var(--line) 75%) 0 0/200% 100%;animation:skm 1.3s linear infinite}
+.pkc.sk{border-left-color:var(--line)}
+.pkc.sk .pkl{gap:10px}
+#pksk{padding:8px max(4vw,14px) 16px;max-width:820px;margin:0 auto;display:grid;gap:10px}
+#pksk[hidden]{display:none}
+#pksk .skh{height:84px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+#pksk .skr{display:grid;gap:9px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+@media (prefers-reduced-motion:reduce){.skb,.topo{animation:none!important}}
+#pklist[hidden]{display:none}
+#pksk .skh{display:none}
+#pksk .skr{border-left:10px solid var(--line);min-height:64px;align-content:center}
+
 </style>
 </head>
 <body class="pk">
@@ -241,7 +264,8 @@ body:not(.pk) #pick{display:none}
 <div class="pkbar"><button type="button" id="pkmapb" hidden>🗺 Map</button><button type="button" id="pksave">⬇ Save all offline</button></div>
 <div id="pkmsg" role="status"></div>
 <div id="pkmap" role="dialog" aria-label="Map of crags"><div class="pktop"><button type="button" id="pkx" aria-label="Back to the crag list">←</button><b>Crag map</b></div><div id="pkmv"><div id="pkmt"></div><div id="pkmm"></div><div class="pkmz"><button type="button" id="pkzi" aria-label="Zoom in">+</button><button type="button" id="pkzo" aria-label="Zoom out">−</button><button type="button" id="pkfit" aria-label="Show all crags" title="Show all crags">⤢</button></div><div id="pkat">© OpenStreetMap contributors</div></div><div class="pkhint">Tap a crag to open its guide</div></div>
-<main id="pklist"></main>
+<main id="pklist" aria-busy="true"><div class="pkc sk" aria-hidden="true"><div class="pkl"><span class="skb" style="width:60%;height:22px"></span><span class="skb" style="width:40%"></span><span class="skb" style="width:75%"></span></div><div class="pko"><span class="skb" style="width:110px;height:40px"></span></div></div><div class="pkc sk" aria-hidden="true"><div class="pkl"><span class="skb" style="width:60%;height:22px"></span><span class="skb" style="width:40%"></span><span class="skb" style="width:75%"></span></div><div class="pko"><span class="skb" style="width:110px;height:40px"></span></div></div><div class="pkc sk" aria-hidden="true"><div class="pkl"><span class="skb" style="width:60%;height:22px"></span><span class="skb" style="width:40%"></span><span class="skb" style="width:75%"></span></div><div class="pko"><span class="skb" style="width:110px;height:40px"></span></div></div></main>
+<div id="pksk" hidden aria-hidden="true"><div class="skh"></div><div class="skr"><span class="skb" style="width:55%;height:20px"></span><span class="skb" style="width:30%"></span></div><div class="skr"><span class="skb" style="width:55%;height:20px"></span><span class="skb" style="width:30%"></span></div><div class="skr"><span class="skb" style="width:55%;height:20px"></span><span class="skb" style="width:30%"></span></div><div class="skr"><span class="skb" style="width:55%;height:20px"></span><span class="skb" style="width:30%"></span></div><div class="skr"><span class="skb" style="width:55%;height:20px"></span><span class="skb" style="width:30%"></span></div><div class="skr"><span class="skb" style="width:55%;height:20px"></span><span class="skb" style="width:30%"></span></div><div class="skr"><span class="skb" style="width:55%;height:20px"></span><span class="skb" style="width:30%"></span></div></div>
 <footer id="pkfoot">Tap a crag, or open the 🗺 Map and tap its pin, to open its guide. Tap Save offline on a crag while you have signal and it will then work with no signal. Ticks and notes are saved on this device only, separately for each crag.</footer>
 </section>
 
@@ -269,7 +293,7 @@ body:not(.pk) #pick{display:none}
 <div id="mpsc"></div>
 <div class="mzc"><button type="button" class="mc" id="mpin" aria-label="Zoom in">+</button><button type="button" class="mc" id="mpout" aria-label="Zoom out">−</button></div></div>
 <div class="leg" id="mpleg"></div></div>
-<div id="vw" role="dialog" aria-label="Topo"><div class="top"><span id="vt"></span><span><button id="vz" type="button">Zoom</button> <button id="vx" type="button" aria-label="Close">✕</button></span></div><div id="vs"></div></div>
+<div id="vw" role="dialog" aria-label="Topo"><div class="top"><span id="vt"></span><span><button id="vz" type="button">Zoom</button> <button id="vx" type="button" aria-label="Close">✕</button></span></div><div id="vs"></div><div class="nav" id="vn" hidden><button type="button" id="vp">← Previous</button><span id="vc"></span><button type="button" id="vnx">Next →</button></div></div>
 <footer><span id="ftsrc"></span> Tap 🗺 Map to see where every boulder is. Use “Save offline” on the map while you have signal to keep the background map on this device. Tap an area, then a boulder, to show its problems, then tap a problem for beta and its topo; tap the topo to go full screen. Tick totals on areas are approximate bouldering figures from theCrag. Your own ticks and notes are saved on this device only. Help and backup are behind the ⓘ button on the home screen (tap <b>← All crags</b>).</footer>
 
 <div id="hp" role="dialog" aria-modal="true" aria-label="Help"><div class="hpsheet"><div class="hphead"><b>How to use these guides</b><button type="button" id="hpx" aria-label="Close">✕</button></div><div class="hpbody">
@@ -311,7 +335,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.7 · updated 12 Dec 2026, 2:48 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.10 · updated 12 Dec 2026, 3:36 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -475,17 +499,28 @@ function render(){
         const isB=openB.has(k)||q!=="";
         h+=`<h2 data-g="${esc(k)}" style="--c:${col}" role="button" tabindex="0" aria-expanded="${isB}"><span class="hw"><span class="chev" aria-hidden="true">▶</span><span class="hs"><span>${esc(g.bo||"Other problems")}${hasNote("b:"+k)?`<span class="nbdg">📝</span>`:""}</span><small>${all} problem${all===1?"":"s"}${grng?" · "+esc(grng):""}${g.items.length!==all?` (${g.items.length} shown)`:""} ${pos&&g.dd?`<span class="dist">${fmtD(g.dd)}</span>`:""}</small></span></span>${isB?`<span class="hbt"><button type="button" class="tb${openAp.has(k)?" on":""}" data-ap="${esc(k)}">Approach</button>${tp.length?`<button type="button" class="tb${gal.has(k)?" on":""}" data-gal="${esc(k)}">Topos ${tp.length}</button>`:""}</span>`:""}</h2>`;
         if(!isB)continue;
-        h+=noteBlock("b:"+k);
+        h+=`<div class="bb" style="--c:${col}">`+noteBlock("b:"+k);
         if(openAp.has(k))h+=apPanel(k);
         if(gal.has(k))h+=`<div class="gal">${tp.map(t=>topoSVG(t,null)).join("")}</div>`;
-        h+=g.items.map(p=>row(p,false)).join("")}
+        h+=g.items.map(p=>row(p,false)).join("")+`</div>`}
       h+=`</div>`}
     curKeys=G.filter(g=>g.bo||S[si[g.s]].gs.length>1).map(g=>g.k);curSecs=S.map(o=>o.s);$("list").innerHTML=h;
     $("ecall").textContent=curSecs.every(x=>openS.has(x))&&curKeys.every(k=>openB.has(k))?"Collapse all":"Expand all";
   } else $("list").innerHTML=L.map(p=>row(p,true)).join("");
 }
 function all(){drawSec();drawHist();render();saveF()}
-function viewer(tid,hi){const t=TP[tid];$("vt").textContent=hi&&byId[hi]?`${byId[hi].name} · ${byId[hi].g}`:t.k.split(" > ").pop();$("vs").innerHTML=topoSVG(tid,hi);$("vs").dataset.z="0";fit();$("vw").classList.add("on");document.body.style.overflow="hidden"}
+document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains("topo"))t.parentNode.style.animation="none"},true);
+let vlist=[],vi=0;
+function viewer(tid,hi,list){vlist=list&&list.length>1?list:[];vi=Math.max(0,vlist.indexOf(tid));vshow(tid,hi);$("vw").classList.add("on");document.body.style.overflow="hidden"}
+function vshow(tid,hi){const t=TP[tid];$("vt").textContent=hi&&byId[hi]?`${byId[hi].name} · ${byId[hi].g}`:t.k.split(" > ").pop();$("vs").innerHTML=topoSVG(tid,hi);$("vs").dataset.z="0";$("vs").scrollTo(0,0);fit();
+  const n=vlist.length;$("vn").hidden=n<2;if(n>1){$("vc").textContent=`Topo ${vi+1} of ${n}`;$("vp").disabled=vi===0;$("vnx").disabled=vi===n-1}}
+function vstep(d){const j=vi+d;if(j<0||j>=vlist.length)return;vi=j;vshow(vlist[j],null)}
+$("vp").addEventListener("click",()=>vstep(-1));$("vnx").addEventListener("click",()=>vstep(1));
+addEventListener("keydown",e=>{if(!$("vw").classList.contains("on"))return;if(e.key==="ArrowLeft")vstep(-1);else if(e.key==="ArrowRight")vstep(1);else if(e.key==="Escape")$("vx").click()});
+{let x0=null,y0=null;const vs=$("vs");
+vs.addEventListener("touchstart",e=>{if(e.touches.length!==1||vs.dataset.z==="1"){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+vs.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){vstep(dx<0?1:-1);vs.dataset.sw=Date.now()}},{passive:true});
+vs.addEventListener("click",e=>{if(vs.dataset.sw&&Date.now()-vs.dataset.sw<400){e.stopImmediatePropagation()}},true)}
 function fit(){const el=$("vs").firstElementChild;if(!el)return;const t=TP[el.dataset.tid];const z=+$("vs").dataset.z;const W=innerWidth,H=innerHeight-60;let w=Math.min(W,H*t.w/t.h);if(z)w*=2.2;el.style.width=w+"px";$("vz").textContent=z?"Fit":"Zoom"}
 addEventListener("resize",fit);
 $("vz").addEventListener("click",()=>{$("vs").dataset.z=$("vs").dataset.z==="1"?"0":"1";fit()});
@@ -506,7 +541,7 @@ $("list").addEventListener("click",e=>{
   const cp=e.target.closest("[data-copy]");if(cp){try{navigator.clipboard.writeText(cp.dataset.copy).then(()=>{cp.textContent="Copied"},()=>{cp.textContent="Copy failed"})}catch(err){cp.textContent="Copy failed"}return}
   const ab=e.target.closest("[data-ap]");if(ab){const k=ab.dataset.ap;openAp.has(k)?openAp.delete(k):openAp.add(k);render();return}
   const gb=e.target.closest("[data-gal]");if(gb){const k=gb.dataset.gal;gal.has(k)?gal.delete(k):gal.add(k);render();return}
-  const tp=e.target.closest(".topo");if(tp){const lab=e.target.closest("[data-id]");if(lab&&!tp.dataset.hi&&byId[lab.dataset.id]){jump(lab.dataset.id);return}viewer(tp.dataset.tid,tp.dataset.hi||null);return}
+  const tp=e.target.closest(".topo");if(tp){const lab=e.target.closest("[data-id]");if(lab&&!tp.dataset.hi&&byId[lab.dataset.id]){jump(lab.dataset.id);return}viewer(tp.dataset.tid,tp.dataset.hi||null,tp.closest(".gal")?[...tp.closest(".gal").querySelectorAll(".topo")].map(x=>x.dataset.tid):null);return}
   if(e.target.closest("a"))return;
   const sh=e.target.closest("h2[data-sec]");if(sh){const k=sh.dataset.sec;openS.has(k)?openS.delete(k):openS.add(k);render();return}
   const gh=e.target.closest("h2[data-g]");if(gh){const k=gh.dataset.g;openB.has(k)?openB.delete(k):openB.add(k);render();return}
@@ -743,13 +778,13 @@ all();
 
 }
 function openCrag(e){
-  const msg=$p("pkmsg");msg.textContent="Loading "+e.name+"…";$p("pklist").hidden=true;
+  const msg=$p("pkmsg");msg.textContent="Loading "+e.name+"…";$p("pklist").hidden=true;$p("pksk").hidden=false;
   const s=document.createElement("script");s.src="crags/"+e.file;
-  s.onload=()=>{const C=window.CRAGS&&window.CRAGS[e.id];if(!C){fail(e);return}
+  s.onload=()=>{$p("pksk").hidden=true;const C=window.CRAGS&&window.CRAGS[e.id];if(!C){fail(e);return}
     C.multi=IDX.length>1;document.body.classList.remove("pk");try{startGuide(C)}catch(err){document.body.classList.add("pk");msg.textContent="Something went wrong opening "+e.name+": "+err.message;$p("pklist").hidden=false}};
   s.onerror=()=>fail(e);document.head.appendChild(s);
 }
-function fail(e){$p("pkmsg").innerHTML="Couldn't load "+e.name+". Open it once while you have signal. <a href=\"./\">Back to all crags</a>";$p("pklist").hidden=false}
+function fail(e){$p("pksk").hidden=true;$p("pkmsg").innerHTML="Couldn't load "+e.name+". Open it once while you have signal. <a href=\"./\">Back to all crags</a>";$p("pklist").hidden=false}
 const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,p1=a[0]*r,p2=b[0]*r;return 2*R*Math.asin(Math.sqrt(Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2))};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const COL=["#e8692f","#2f9e72","#3c8dbc","#a24fb8","#c9962a","#d9534f","#6b7a8f"];
@@ -802,7 +837,7 @@ async function saveCrag(e){
 }
 function drawPicker(){
   const L=[...IDX];if(me)L.sort((a,b)=>(a.center?hav(me,a.center):1e9)-(b.center?hav(me,b.center):1e9));
-  $p("pklist").innerHTML=L.map(e=>{const d=me&&e.center?hav(me,e.center):null,s=stat[e.id]||{},sv=isSaved(e)&&!s.busy;
+  $p("pklist").removeAttribute("aria-busy");$p("pklist").innerHTML=L.map(e=>{const d=me&&e.center?hav(me,e.center):null,s=stat[e.id]||{},sv=isSaved(e)&&!s.busy;
     return `<div class="pkc" data-id="${esc(e.id)}" style="--c:${colOf(e)}"><a class="pkl" href="?crag=${encodeURIComponent(e.id)}"><span class="pkn">${esc(e.name)}</span><span class="pkr">${esc(e.region||"")}</span><span class="pks">${e.areas} area${e.areas===1?"":"s"} · ${e.boulders} boulder${e.boulders===1?"":"s"} · ${e.problems} problems${e.grades?" · "+esc(e.grades):""}</span>${d!==null?`<span class="pkd">${d<10?d.toFixed(1):Math.round(d)} km away</span>`:""}</a><div class="pko"><button type="button" class="pkb${sv?" done":""}" data-save="${esc(e.id)}"${s.busy?" disabled":""}>${s.busy?"Saving…":sv?"✓ Saved offline":"⬇ Save offline"}</button><span class="pkst" data-stat="${esc(e.id)}" role="status">${esc(s.msg||(sv?"Ready with no signal":""))}</span></div></div>`}).join("")||"<p style='padding:16px'>No crags have been added yet.</p>";
 }
 /* ===== home map: where each crag is. Tap a pin to open that crag ===== */
