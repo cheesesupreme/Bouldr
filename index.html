@@ -233,6 +233,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
 .gl{width:18px;height:18px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:4px}
 
+.tg u{text-decoration:none;color:#ffc933;font-weight:800;letter-spacing:-.04em;padding:6px 8px 6px 0;display:flex;align-items:center;white-space:nowrap;background:#111}
+#vs .tg u{padding:8px 10px 8px 0}
+
 body.pk>:not(#pick):not(#hp){display:none!important}
 body:not(.pk) #pick{display:none}
 #pick header{padding-bottom:18px}
@@ -382,7 +385,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.3.0 · updated 12 Dec 2026, 8:30 pm (Sydney time)</div></div></div></div>
+<div class="hpver" id="appver">Version 1.3.1 · updated 12 Dec 2026, 8:39 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -439,7 +442,7 @@ function topoSVG(tid,hi){
   }
   const cl=[...new Set([...t.l.map(l=>l.id),...D.filter(p=>p.t.includes(tid)).map(p=>p.id)])].filter(id=>byId[id]);
   const nOf=Object.fromEntries(t.l.filter(l=>l.n).map(l=>[l.id,l.n]));
-  const TG=cl.map(id=>{const p=byId[id],on=tagOn(tid,id,hi,cl.length);return `<span class="tg${on?" on":""}" data-tk="${tid}:${esc(id)}" style="--g:${colh(gnum(p.g))}">${nOf[id]?`<em>${esc(nOf[id])}</em>`:""}<b>${esc(p.name)}</b><i>${esc(p.g||"proj")}</i></span>`}).join("");
+  const TG=cl.map(id=>{const p=byId[id],on=tagOn(tid,id,hi,cl.length);return `<span class="tg${on?" on":""}" data-tk="${tid}:${esc(id)}" style="--g:${colh(gnum(p.g))}">${nOf[id]?`<em>${esc(nOf[id])}</em>`:""}<b>${esc(p.name)}</b>${p.st>0?`<u aria-label="${p.st} star${p.st>1?"s":""}">${"★".repeat(Math.min(3,p.st))}</u>`:""}<i>${esc(p.g||"proj")}</i></span>`}).join("");
   return `<div class="topo" data-tid="${tid}" data-hi="${esc(hi||"")}"><img src="${IMG[tid]||""}" alt="Topo photo" loading="lazy" width="${t.w}" height="${t.h}"><svg viewBox="0 0 ${t.w} ${t.h}" preserveAspectRatio="none">${L}${B}</svg>${TG?`<div class="tags">${TG}</div>`:""}</div>`;
 }
 /* name/grade tags: hidden until a line/number is tapped (only a photo with no lines and a single climb shows its tag, since it has nothing to tap) */

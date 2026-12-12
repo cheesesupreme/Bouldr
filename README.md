@@ -10,7 +10,7 @@ Bouldr is an offline bouldering guidebook you install on your phone. Pick a crag
 - **Mt Alexander** (Harcourt, Victoria): 769 problems
 - **Benloch** (Near Lancefield, Victoria): 75 problems
 
-Current version: **Version 1.3.0 · updated 12 Dec 2026, 8:30 pm (Sydney time)**. The same version line is at the bottom of the ⓘ window inside the app, so you can check your phone has the latest copy. It goes up by one each time the app is updated.
+Current version: **Version 1.3.1 · updated 12 Dec 2026, 8:39 pm (Sydney time)**. The same version line is at the bottom of the ⓘ window inside the app, so you can check your phone has the latest copy. It goes up by one each time the app is updated.
 
 ## 1. Put it on GitHub (first time only, about 5 minutes, easiest on a computer)
 
