@@ -231,6 +231,8 @@ body:not(.pk) #pick{display:none}
 #pkat{position:absolute;left:8px;top:6px;z-index:2;color:#fff;font-size:10px;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
 #pkfoot{padding:8px max(4vw,14px) 28px;color:var(--mute);font-size:12px;line-height:1.5}
 
+.hpver{margin:14px 0 2px;text-align:center;font-size:12px;color:var(--mute,#888)}
+
 </style>
 </head>
 <body class="pk">
@@ -309,8 +311,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-</div></div></div>
-
+<div class="hpver" id="appver">Version 1.0 · updated 12 Dec 2026</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
