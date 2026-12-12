@@ -1,8 +1,16 @@
-# Climbing guides: put it on your phone
+# Bouldr: offline bouldering guides for your phone
 
-This folder is the finished app. Publishing it on GitHub Pages gives you a free link you can install on your phone like an app, and it keeps working with no signal.
+Bouldr is an offline bouldering guidebook you install on your phone. Pick a crag on the home screen, then browse areas, boulders and climbs with topo photos, approach notes, a map, GPS and your own ticks and notes. This folder is the finished app. Publishing it on GitHub Pages gives you a free link you can install like an app, and it keeps working with no signal.
 
-## 1. Put it on GitHub (about 5 minutes, easiest on a computer)
+**Crags in this version:**
+
+- **Camels Hump** (Mt Macedon, Victoria): 281 problems
+- **Cobaw Forest** (Cobaw State Forest, Victoria): 105 problems
+- **Benloch** (Near Lancefield, Victoria): 75 problems
+
+Current version: **Version 1.6 · updated 12 Dec 2026, 2:23 pm (Sydney time)**. The same version line is at the bottom of the ⓘ window inside the app, so you can check your phone has the latest copy. It goes up by one each time the app is updated.
+
+## 1. Put it on GitHub (first time only, about 5 minutes, easiest on a computer)
 
 1. Make a free account at github.com and sign in.
 2. Click **+ → New repository**, name it (for example `crag-guides`) and choose **Public** (free Pages needs a public repository). Click **Create repository**.
@@ -19,7 +27,7 @@ This folder is the finished app. Publishing it on GitHub Pages gives you a free 
 
 Open it once with signal, then tap **⬇ Save offline** on each crag card on the home screen (or **Save all offline** for every crag). That stores the guide and the map background for that crag.
 
-## 3. Adding or changing a crag later
+## 3. Updating or adding a crag later
 
 Upload the new `crags/` files and the new `index.html`, `sw.js` (all of them, replacing the old ones). Phones pick up the changes the next time they open the app with signal. You may need to open it twice.
 

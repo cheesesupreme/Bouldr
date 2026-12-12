@@ -311,7 +311,7 @@ body:not(.pk) #pick{display:none}
 <li>Your ticks, projects and notes live only in this browser, separately for each crag. The backup below covers <b>all crags</b>. Save one now and then, or before you move to a new phone.</li></ul>
 <div class="bkrow"><button type="button" id="bkSave">⬇ Save backup file</button><button type="button" id="bkCopy">📋 Copy backup</button><button type="button" id="bkFileB">⬆ Restore from file</button><button type="button" id="bkPaste">Paste backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div><div id="bkmsg" class="bkmsg" role="status"></div>
 <div class="hptip"><b>Good to know:</b> your ticks, projects and notes are saved on this device only. They don't sync between phones and clearing your browser data erases them. <span id="helpsrc">Climb information is from theCrag. Tick totals, where shown, are approximate.</span></div>
-<div class="hpver" id="appver">Version 1.0 · updated 12 Dec 2026</div></div></div></div>
+<div class="hpver" id="appver">Version 1.6 · updated 12 Dec 2026, 2:23 pm (Sydney time)</div></div></div></div>
 <script src="crags/index.js"></script>
 <script>
 (function(){
@@ -373,7 +373,7 @@ function distTo(ll){if(!pos||!ll)return null;const R=6371e3,r=Math.PI/180,[a,b]=
   return{d,dir:["N","NE","E","SE","S","SW","W","NW"][Math.round(br/45)%8]}}
 const fmtD=x=>x?(x.d<1000?Math.round(x.d/5)*5+" m ":(x.d/1000).toFixed(1)+" km ")+x.dir:"";
 function sect(h,t,cls){return t?`<div${cls?` class="${cls}"`:""}><h4>${h}</h4><p>${esc(t)}</p></div>`:""}
-function rockFor(k){const own=(AR[k]||{}).r||(AR[""]||{}).r||"";if(!own)return"";
+function rockFor(k){if(k!=="")return"";const own=(AR[""]||{}).r||"";if(!own)return"";
   const hs=D.filter(x=>k===""||x.s===k||(x.s+(x.bo?" > "+x.bo:""))===k||(x.s+(x.bo?" > "+x.bo:"")).startsWith(k+" > ")).map(x=>parseFloat(x.h)).filter(v=>v>0);
   return own+(hs.length>=3?` Problems here range from ${Math.min(...hs)} to ${Math.max(...hs)} m high.`:"")}
 function infoBody(k,showGps){const a=AR[k];if(!a)return"";const g=showGps?llFor(k):null;
@@ -467,20 +467,20 @@ function render(){
       h+=infoCard(o.s,"Getting there & info","area","s:"+o.s,col);h+=noteBlock("s:"+o.s);
       for(const g of o.gs){
         const k=g.k,GI=D.filter(x=>x.s===g.s&&x.bo===g.bo),all=GI.length,grng=gradeRange(GI),tp=topoByKey[k]||[];
-        if(!g.bo){/* the area is the boulder: climbs sit directly under it */
-          h+=`<div class="gh" style="--c:${col}"><span class="hs"><span>${o.gs.length>1?"Other problems":"Problems"}</span><small>${all} problem${all===1?"":"s"}${grng?" · "+esc(grng):""}${g.items.length!==all?` (${g.items.length} shown)`:""}</small></span><span class="hbt"><button type="button" class="tb${openAp.has(k)?" on":""}" data-ap="${esc(k)}">Approach</button>${tp.length?`<button type="button" class="tb${gal.has(k)?" on":""}" data-gal="${esc(k)}">Topos ${tp.length}</button>`:""}</span></div>`;
+        if(!g.bo&&o.gs.length<2){/* the area is the boulder: climbs sit directly under it */
+          h+=`<div class="gh" style="--c:${col}"><span class="hs"><span>Problems</span><small>${all} problem${all===1?"":"s"}${grng?" · "+esc(grng):""}${g.items.length!==all?` (${g.items.length} shown)`:""}</small></span><span class="hbt"><button type="button" class="tb${openAp.has(k)?" on":""}" data-ap="${esc(k)}">Approach</button>${tp.length?`<button type="button" class="tb${gal.has(k)?" on":""}" data-gal="${esc(k)}">Topos ${tp.length}</button>`:""}</span></div>`;
           if(openAp.has(k))h+=apPanel(k);
           if(tp.length&&gal.has(k))h+=`<div class="gal">${tp.map(t=>topoSVG(t,null)).join("")}</div>`;
           h+=g.items.map(p=>row(p,false)).join("");continue}
         const isB=openB.has(k)||q!=="";
-        h+=`<h2 data-g="${esc(k)}" style="--c:${col}" role="button" tabindex="0" aria-expanded="${isB}"><span class="hw"><span class="chev" aria-hidden="true">▶</span><span class="hs"><span>${esc(g.bo)}${hasNote("b:"+k)?`<span class="nbdg">📝</span>`:""}</span><small>${all} problem${all===1?"":"s"}${grng?" · "+esc(grng):""}${g.items.length!==all?` (${g.items.length} shown)`:""} ${pos&&g.dd?`<span class="dist">${fmtD(g.dd)}</span>`:""}</small></span></span>${isB?`<span class="hbt"><button type="button" class="tb${openAp.has(k)?" on":""}" data-ap="${esc(k)}">Approach</button>${tp.length?`<button type="button" class="tb${gal.has(k)?" on":""}" data-gal="${esc(k)}">Topos ${tp.length}</button>`:""}</span>`:""}</h2>`;
+        h+=`<h2 data-g="${esc(k)}" style="--c:${col}" role="button" tabindex="0" aria-expanded="${isB}"><span class="hw"><span class="chev" aria-hidden="true">▶</span><span class="hs"><span>${esc(g.bo||"Other problems")}${hasNote("b:"+k)?`<span class="nbdg">📝</span>`:""}</span><small>${all} problem${all===1?"":"s"}${grng?" · "+esc(grng):""}${g.items.length!==all?` (${g.items.length} shown)`:""} ${pos&&g.dd?`<span class="dist">${fmtD(g.dd)}</span>`:""}</small></span></span>${isB?`<span class="hbt"><button type="button" class="tb${openAp.has(k)?" on":""}" data-ap="${esc(k)}">Approach</button>${tp.length?`<button type="button" class="tb${gal.has(k)?" on":""}" data-gal="${esc(k)}">Topos ${tp.length}</button>`:""}</span>`:""}</h2>`;
         if(!isB)continue;
         h+=noteBlock("b:"+k);
         if(openAp.has(k))h+=apPanel(k);
         if(gal.has(k))h+=`<div class="gal">${tp.map(t=>topoSVG(t,null)).join("")}</div>`;
         h+=g.items.map(p=>row(p,false)).join("")}
       h+=`</div>`}
-    curKeys=G.filter(g=>g.bo).map(g=>g.k);curSecs=S.map(o=>o.s);$("list").innerHTML=h;
+    curKeys=G.filter(g=>g.bo||S[si[g.s]].gs.length>1).map(g=>g.k);curSecs=S.map(o=>o.s);$("list").innerHTML=h;
     $("ecall").textContent=curSecs.every(x=>openS.has(x))&&curKeys.every(k=>openB.has(k))?"Collapse all":"Expand all";
   } else $("list").innerHTML=L.map(p=>row(p,true)).join("");
 }
